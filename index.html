@@ -167,6 +167,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .phud .warn{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-weight:900;color:#fff;-webkit-text-stroke:.6cqmin var(--ink);paint-order:stroke fill;white-space:nowrap;animation:wob .35s infinite alternate}
 .phud .warn .wi{font-size:24cqmin;line-height:1;-webkit-text-stroke:0}
 .phud .warn .wt{font-size:11cqmin;line-height:1.1}
+.phud .warn .wring{position:absolute;left:50%;top:12cqmin;width:30cqmin;height:30cqmin;margin:-15cqmin 0 0 -15cqmin;border-radius:50%;border:1.8cqmin solid #ff9f1c;box-shadow:0 0 0 .5cqmin #1d2b3a,inset 0 0 0 .5cqmin #1d2b3a;pointer-events:none}
+.phud .warn.dk .wring{border-color:#b98bff}.phud .warn.good .wring{border-color:#5ee38a}
 .phud .warn.good{animation:none}
 .phud .warn.good .wt{color:#5ee38a}
 .phud .pmsg{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);font-weight:900;font-size:9cqmin;color:#fff;-webkit-text-stroke:.6cqmin var(--ink);paint-order:stroke fill;white-space:nowrap;opacity:0}
@@ -572,6 +574,7 @@ const Snd = {
   hop() { this.tone(330, 0.22, { type: 'triangle', vol: 0.14, to: 880 }); },
   land() { this.tone(110, 0.22, { type: 'triangle', vol: 0.2, to: 60 }); this.noise(0.2, { vol: 0.12, f0: 500, f1: 150 }); },
   duck() { this.tone(500, 0.18, { type: 'triangle', vol: 0.12, to: 220 }); },
+  swoosh() { this.noise(0.38, { vol: 0.2, f0: 2600, f1: 450 }); },
   boost() { this.noise(0.8, { vol: 0.25, f0: 300, f1: 2600 }); this.tone(300, 0.6, { type: 'sawtooth', vol: 0.06, to: 900 }); },
   shield() { this.tone(660, 0.12, { type: 'sine', vol: 0.15 }); this.tone(990, 0.3, { type: 'sine', vol: 0.12, at: 0.08 }); },
   magnet() { this.tone(220, 0.4, { type: 'sine', vol: 0.12, to: 660 }); },
@@ -1431,13 +1434,17 @@ function assignPersons(list) {
   }
   for (const p of P) if (p.person) p.mx = p.person.mx;
 }
-function newGest() { return { lastT: 0, bS: null, bExt: null, bMode: 1, bExtT: 0, bPeakT: 0, bRun: false, kState: 0, peak: 0.25, lastStepT: 0, hipBase: null, torsoRef: null, offT: 0, ank: [[], []], jumping: false, jumpT: 0, squat: false, lowSince: 0, hand: 'none', handSince: 0, handFired: false }; }
+function newGest() { return { lastT: 0, bS: null, bExt: null, bMode: 1, bExtT: 0, bPeakT: 0, bRun: false, kState: 0, peak: 0.25, lastStepT: 0, hipBase: null, shBase: null, torsoRef: null, near: false, offT: 0, ank: [[], []], jumping: false, jumpT: 0, squat: false, lowSince: 0, hand: 'none', handSince: 0, handFired: false }; }
 // 몸짓 → 사건: step(달리기 한 걸음) · jump · squat · stand · hand:both|left|right
 function gestureFrame(p, q, t) {
   const gs = p.gs, lm = q.lm, v = q.vis, ev = [];
   if (gs.torsoRef == null) gs.torsoRef = q.torso;
   if (gs.hipBase == null) gs.hipBase = q.hy;
+  if (gs.shBase == null) gs.shBase = q.my;
   const T = gs.torsoRef, drop = (q.hy - gs.hipBase) / T; // + 면 엉덩이가 내려감
+  const sdrop = (q.my - gs.shBase) / T; // + 면 어깨가 내려감
+  const ob = p.car && (G.state === 'race' || G.state === 'count') ? nextObst(p.car, ['log', 'puddle', 'arch', 'tunnel'], Math.max(40, p.car.v * 3)) : null;
+  const near = gs.near = !!(ob && ob.time <= 2.5); // 장애물 2.5초 앞에서만 너그럽게(달리기를 점프로 안 잡게 · 평소엔 엄하게)
   const dtg = gs.lastT ? clamp((t - gs.lastT) / 1000, 0, 0.5) : 0.066; gs.lastT = t;
   // 발목: 최근 1.5초에서 가장 낮은 자리(바닥)에서 얼마나 올라갔나
   const ankOK = v(27, 0.3) && v(28, 0.3); let riseL = 0, riseR = 0;
@@ -1451,8 +1458,9 @@ function gestureFrame(p, q, t) {
   // 점프 = 엉덩이와 두 발목이 «같이» 올라감 (번갈아 올라가면 달리기)
   const together = Math.min(riseL, riseR) > 0.55 * Math.max(riseL, riseR);
   // 진짜 점프만: 엉덩이가 몸통의 30% 넘게 + 두 발목이 25% 넘게 같이 올라감(제자리 달리기의 통통은 점프 아님)
-  if (!gs.jumping && -drop > 0.3 && ((ankOK && riseL > 0.25 && riseR > 0.25 && together) || (!ankOK && -drop > 0.4))) { gs.jumping = true; gs.jumpT = t; ev.push('jump'); }
-  else if (gs.jumping && (-drop < 0.08 || t - gs.jumpT > 1200)) gs.jumping = false;
+  const jumpNow = near ? -drop > 0.12 : -drop > 0.3 && ((ankOK && riseL > 0.25 && riseR > 0.25 && together) || (!ankOK && -drop > 0.4)); // 장애물 앞: 엉덩이 12% 만 올라가도 점프(발목 조건 없음)
+  if (!gs.jumping && !gs.squat && jumpNow) { gs.jumping = true; gs.jumpT = t; ev.push('jump'); }
+  else if (gs.jumping && (-drop < (near ? 0.05 : 0.08) || t - gs.jumpT > 1200)) gs.jumping = false;
   // B 몸 통통: 엉덩이 · 어깨 가운데의 위아래 마루를 셈(진폭 몸통 2.5%↑ · 마루 사이 0.18~0.7초 · 이어서 두 번째부터) — 점프 중에도 셈
   { const b = -(q.hips ? (q.hy + q.my) / 2 : q.my) / T; gs.bS = gs.bS == null ? b : gs.bS + (b - gs.bS) * 0.9; const bb = gs.bS, A = 0.025;
     if (gs.bExt == null) { gs.bExt = bb; gs.bExtT = t; }
@@ -1462,11 +1470,13 @@ function gestureFrame(p, q, t) {
     } else if (bb <= gs.bExt) gs.bExt = bb; else if (bb - gs.bExt > A) { gs.bMode = 1; gs.bExt = bb; gs.bExtT = t; }
     if (gs.bPeakT && t - gs.bPeakT > 900) gs.bRun = false; }
   // 쪼그리기 = 엉덩이가 몸통 길이의 30% 넘게 내려가 0.3초 버팀
-  if (drop > 0.3 && !gs.jumping) { if (!gs.lowSince) gs.lowSince = t; if (!gs.squat && t - gs.lowSince >= 300) { gs.squat = true; ev.push('squat'); } }
-  else { gs.lowSince = 0; if (gs.squat && drop < 0.18) { gs.squat = false; ev.push('stand'); } }
+  // 장애물 앞: 엉덩이나 어깨가 15% 넘게 내려가 0.12초(이 틀이 비춘 시간 포함) 버티면 쪼그려
+  const lowNow = near ? (drop > 0.15 || sdrop > 0.15) : drop > 0.3, holdMs = near ? 120 - dtg * 1000 : 300;
+  if (lowNow && !gs.jumping) { if (!gs.lowSince) gs.lowSince = t; if (!gs.squat && t - gs.lowSince >= holdMs) { gs.squat = true; ev.push('squat'); } }
+  else { gs.lowSince = 0; if (gs.squat && (near ? drop < 0.1 && sdrop < 0.12 : drop < 0.18)) { gs.squat = false; ev.push('stand'); } }
   // 서 있는 기준 천천히 따라가기(가까이 · 멀리 옮겨도 맞게)
-  if (!gs.jumping && !gs.squat && Math.abs(drop) < 0.1) { gs.hipBase += (q.hy - gs.hipBase) * 0.05; gs.torsoRef += (q.torso - gs.torsoRef) * 0.03; gs.offT = 0; }
-  else if (!gs.jumping) { if (!gs.offT) gs.offT = t; if (t - gs.offT > 3500) { gs.hipBase = q.hy; gs.torsoRef = q.torso; gs.offT = 0; if (gs.squat) { gs.squat = false; ev.push('stand'); } gs.lowSince = 0; } }
+  if (!gs.jumping && !gs.squat && Math.abs(drop) < (near ? 0.05 : 0.1)) { gs.hipBase += (q.hy - gs.hipBase) * 0.05; gs.shBase += (q.my - gs.shBase) * 0.05; gs.torsoRef += (q.torso - gs.torsoRef) * 0.03; gs.offT = 0; }
+  else if (!gs.jumping) { if (!gs.offT) gs.offT = t; if (t - gs.offT > 3500) { gs.hipBase = q.hy; gs.shBase = q.my; gs.torsoRef = q.torso; gs.offT = 0; if (gs.squat) { gs.squat = false; ev.push('stand'); } gs.lowSince = 0; } }
   // 손 들기 — 손목이 머리 위, 0.25초 버티면 한 번. 다른 손은 어깨 아래여야 «한 손»
   const headY = v(0) ? lm[0].y : q.my - 0.55 * T;
   const upL = v(15) && lm[15].y < headY - 0.05 * T, upR = v(16) && lm[16].y < headY - 0.05 * T;
@@ -2274,7 +2284,7 @@ function leaveReady() {
 function countdown() {
   G.state = 'count'; G.countT = 3.999; G.lastCount = 4;
   const run = SET.mode === 'run' && Cam.on;
-  for (const p of G.players) pmsg(p, run ? '제자리에서 무릎 들고 달려요! 🏃' : '왼발 오른발 번갈아 톡톡! 👣', 2600);
+  for (const p of G.players) pmsg(p, run ? '달리면 더 빨라져요! 🏃' : '톡톡 하면 더 빨라져요! 👣', 2600);
 }
 
 /* 사람 입력 → 움직임 */
@@ -2283,8 +2293,8 @@ function tapStep(p, side) { addStep(p, side !== p.inp.lastSide ? 0.85 : 0.25); p
 function doGesture(p, e) {
   if (e === 'step') addStep(p, 1, 'A');
   else if (e === 'stepB') addStep(p, 1, 'B');
-  else if (e === 'jump') actJump(p);
-  else if (e === 'squat') actDuck(p, true);
+  else if (e === 'jump') { p.gJumps = (p.gJumps || 0) + 1; if (!(p.gs && p.gs.near)) p.gJumpsFar = (p.gJumpsFar || 0) + 1; actJump(p); }
+  else if (e === 'squat') { p.gSquats = (p.gSquats || 0) + 1; actDuck(p, true); }
   else if (e === 'stand') actDuck(p, false);
   else if (e === 'hand:both') useSkill(p, 'boost');
   else if (e === 'hand:left') useSkill(p, 'shield');
@@ -2301,17 +2311,23 @@ function nextObst(car, types, maxD = 60) {
   return best ? { o: best, d: bd, time: bd / Math.max(car.v, 3) } : null;
 }
 function startHop(car) { if (car.hopT > 0) return; car.hopT = 0.8; if (car.player) Snd.hop(); }
+function nice(p, txt = '나이스! 👍') { p.nice = (p.nice || 0) + 1; p.niceT = 0.3; Snd.good(); pmsg(p, txt, 800); } // 성공: 띠 + 0.3초 빨라짐
 function actJump(p) {
   if (G.state !== 'race' && G.state !== 'count') return;
-  const car = p.car; if (car.hopT > 0) return;
-  const a = nextObst(car, ['log', 'puddle']);
-  if (a && a.time > 0.45 && a.time < 1.7) { p.jumpBuf = 1.7; pmsg(p, '🦘 좋아!', 700); } // 장애물 앞에서 저절로 깡충
+  const car = p.car;
+  if (p.pend && !p.pend.duck) { p.pend = null; car.hopT = 0; startHop(car); nice(p, '아슬아슬 나이스! 👍'); return; } // 0.25초 늦어도 봐줌
+  if (car.hopT > 0) return;
+  const a = nextObst(car, ['log', 'puddle'], Math.max(60, car.v * 3.2));
+  if (a && a.time > 0.35 && a.time <= 3.0) { p.jumpBuf = a.time + 0.3; pmsg(p, '🦘 좋아! 맞춰서 뛸게', 700); } // 미리 뛰어도 장애물에 맞춰 깡충
   else startHop(car);
 }
 function actDuck(p, on) {
   if (G.state !== 'race' && G.state !== 'count') return;
   p.duckHold = on;
-  if (on) { p.duckBuf = 1.7; Snd.duck(); }
+  if (!on) return;
+  if (p.pend && p.pend.duck) { p.pend = null; p.duckT = Math.max(p.duckT, 0.5); nice(p, '아슬아슬 나이스! 👍'); return; }
+  const a = nextObst(p.car, ['arch', 'tunnel'], Math.max(60, p.car.v * 3.2));
+  p.duckBuf = a && a.time <= 3.0 ? a.time + 0.3 : 1.7; Snd.duck();
 }
 function useSkill(p, k) {
   if (G.state !== 'race') return;
@@ -2324,9 +2340,14 @@ function useSkill(p, k) {
 function slowDown(car, what) {
   const p = car.player;
   if (p && p.shieldT > 0) { pmsg(p, '🛡️ 막았다!', 800); Snd.shield(); return; }
+  if (p) { car.slowT = 0.6; car.v *= 0.88; car.spinT = 0.6; car.bumpT = 0.45; Snd.thud(); Snd.hop(); pmsg(p, '통! 괜찮아 ' + what, 900); return; } // 사람 차: 멈추지 않고 통 튕기며 한 바퀴 휘청 · 0.6초만 70%
   car.slowT = 1.0; car.v *= 0.6;
-  if (p) { Snd.thud(); pmsg(p, '쿵! ' + what, 900); }
 }
+function hitObst(car, o, what) {
+  slowDown(car, what);
+  if (o.type === 'puddle' && car.player) { trackAt(car.s, _a); for (let k = 0; k < 12; k++) emit(_a.x + _a.nx * car.lat, _a.y + 0.4, _a.z + _a.nz * car.lat, (Math.random() - 0.5) * 7, 3 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.6, 0.35, 0.5, 1, 9); Snd.splash(); }
+}
+function smooth01(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 function crossed(prev, cur, s) { const L = G.L, a = ((prev % L) + L) % L, b = ((cur % L) + L) % L; return a <= b ? (s > a && s <= b) : (s > a || s <= b); }
 
 function updateHuman(p, dt, racing) {
@@ -2344,18 +2365,22 @@ function updateHuman(p, dt, racing) {
   car.latTarget = clamp(p.home + p.steer * LAT_MAX, -LAT_MAX, LAT_MAX);
   car.lat += clamp(car.latTarget - car.lat, -16 * dt * car.sm.c, 16 * dt * car.sm.c);
   // 점프 · 숙이기 자동 맞춤
+  if (p.pend && G.raceTime - p.pend.t >= 0.25) { const q = p.pend; p.pend = null; p.hits = (p.hits || 0) + 1; hitObst(car, q.o, q.what); }
+  const hopping = car.hopT > 0; if (p.hopWas && !hopping && car.player) { trackAt(car.s, _a); for (let k = 0; k < (G.lowFx ? 5 : 12); k++) { const an = Math.random() * Math.PI * 2; emit(_a.x + _a.nx * car.lat + Math.cos(an) * 1.4, _a.y + 0.3, _a.z + _a.nz * car.lat + Math.sin(an) * 1.4, Math.cos(an) * 4, 0.8 + Math.random(), Math.sin(an) * 4, 0.55, 0.85, 0.8, 0.72, 2); } Snd.land(); } p.hopWas = hopping; // 착지: 먼지 + 쿵
+  if (car.flat > 0.5 && p.duckT > 0 && car.v > 3 && Math.random() < 0.7) { trackAt(car.s, _a); const bk = car.len * 0.5; emit(_a.x + _a.nx * car.lat - _a.tx * bk, _a.y + 0.15, _a.z + _a.nz * car.lat - _a.tz * bk, -_a.tx * 5 + (Math.random() - 0.5) * 4, 1.2 + Math.random() * 2, -_a.tz * 5 + (Math.random() - 0.5) * 4, 0.35, 1, 0.65 + Math.random() * 0.3, 0.15, 9); } // 납작 미끄러짐: 바닥 불꽃
   if (p.jumpBuf > 0) { p.jumpBuf -= dt; const a = nextObst(car, ['log', 'puddle'], 30); if (a && a.time <= 0.35) { startHop(car); p.jumpBuf = 0; } else if (p.jumpBuf <= 0) startHop(car); }
-  if (p.duckBuf > 0) { p.duckBuf -= dt; const a = nextObst(car, ['arch', 'tunnel'], 30); if (a && a.time <= 0.55) { p.duckT = a.time + 0.45 + (a.o.len || 0) / Math.max(car.v, 3); p.duckBuf = 0; } }
+  if (p.duckBuf > 0) { p.duckBuf -= dt; const a = nextObst(car, ['arch', 'tunnel'], 30); if (a && a.time <= 0.35) { Snd.swoosh(); p.duckT = a.time + 0.45 + (a.o.len || 0) / Math.max(car.v, 3); p.duckBuf = 0; } }
   p.duckT = Math.max(0, p.duckT - dt);
-  const flatOn = p.duckHold || p.duckT > 0 || (p.duckBuf > 0 && p.duckBuf > 1.2);
+  const flatOn = p.duckHold || p.duckT > 0;
   car.flat += ((flatOn ? 1 : 0) - car.flat) * (1 - Math.exp(-dt * 14));
   if (!racing || car.finished) return;
-  const f = p.dbgSpeed != null ? p.dbgSpeed : 1.35 * (1 - Math.exp(-inp.rate / 1.6));
+  const ramp = G.state === 'race' ? smooth01(G.raceTime / 1.0) : 0; // 출발 신호 뒤 1초 동안 부드럽게
+  const f = p.dbgSpeed != null ? p.dbgSpeed : 1.35 * (0.4 * ramp + 0.6 * (1 - Math.exp(-inp.rate / 1.6))); // 안 달려도 최대의 40% · 달리면 40 → 100%
   p.f = f;
   const effort = clamp((f - 0.5) / 0.6, 0, 1);
   for (const k of SKILLS) if (p.skill[k] < 1) p.skill[k] = Math.min(1, p.skill[k] + dt / 8 * (k === 'boost' ? (0.7 + 0.6 * effort) * car.sm.b : 1));
   p.boostT = Math.max(0, p.boostT - dt); p.shieldT = Math.max(0, p.shieldT - dt); p.magnetT = Math.max(0, p.magnetT - dt); p.padT = Math.max(0, p.padT - dt);
-  let mul = slopeMul(car); if (p.boostT > 0) mul *= 1.6; if (p.padT > 0) mul *= 1.45; if (car.slowT > 0) mul *= 0.5;
+  let mul = slopeMul(car); if (p.boostT > 0) mul *= 1.6; if (p.padT > 0) mul *= 1.45; if (car.slowT > 0) mul *= 0.7; p.niceT = Math.max(0, (p.niceT || 0) - dt); if (p.niceT > 0) mul *= 1.25;
   let target = f * G.V0 * mul * car.sm.v; if (p.assist && target < 0.62 * G.V0) target = 0.62 * G.V0;
   p.lost = SET.mode === 'run' && (Cam.on || G.fakeLm !== undefined) && nowMs() - p.seenT > 900;
   if (p.lost) target = Math.min(target, 0.4 * G.V0); // 몸이 카메라 밖: 멈추지 않고 천천히
@@ -2390,9 +2415,10 @@ function obstacleCross(car) { // 넘기 · 숙이기 장애물 지나갈 때
     const duck = o.type === 'arch' || o.type === 'tunnel';
     const ok = duck ? car.flat > 0.55 : (car.hopT > 0 || car.y - trackAt(o.s, _d).y > 0.7); // 언덕에서 붕 떠서 넘어도 통과
     if (o.type === 'tunnel') { const hold = o.len / Math.max(car.v, 3) + 0.35; if (car.player) car.player.duckT = Math.max(car.player.duckT, hold); else car.duckT = Math.max(car.duckT, hold); } // 터널 안에서는 납작한 채로
-    if (ok) { if (car.player) { Snd.good(); pmsg(car.player, o.type === 'tunnel' ? '터널 쏙! 👍' : duck ? '쏙! 👍' : '깡충! 👍', 700); } }
-    else slowDown(car, o.type === 'log' ? '✏️' : duck ? '📄' : '🎨');
-    if (!ok && o.type === 'puddle' && car.player) { trackAt(car.s, _a); for (let k = 0; k < 12; k++) emit(_a.x + _a.nx * car.lat, _a.y + 0.4, _a.z + _a.nz * car.lat, (Math.random() - 0.5) * 7, 3 + Math.random() * 3, (Math.random() - 0.5) * 7, 0.6, 0.35, 0.5, 1, 9); Snd.splash(); }
+    const what = o.type === 'log' ? '✏️' : duck ? '📄' : '🎨';
+    if (ok) { if (car.player) nice(car.player, o.type === 'tunnel' ? '나이스! 터널 쏙! 👍' : duck ? '나이스! 쏙! 👍' : '나이스! 깡충! 👍'); }
+    else if (car.player && !(car.player.shieldT > 0)) car.player.pend = { o, t: G.raceTime, duck, what }; // 0.25초 안에 뛰면 / 쪼그리면 봐줌
+    else hitObst(car, o, what);
   }
 }
 function humansAvgS() { let s = 0, n = 0; for (const p of G.players) { s += p.car.s; n++; } return n ? s / n : 0; }
@@ -2476,7 +2502,10 @@ function placeCars(dt) {
     trackAt(c.s, _a); trackAt(c.s + 3, _d);
     const x = _a.x + _a.nx * c.lat, z = _a.z + _a.nz * c.lat, sp = clamp(c.v / G.V0, 0, 1.4);
     const ph = G.time * (7 + c.v * 0.25) + c.phase, bounce = c.v > 0.5 && !c.air ? Math.abs(Math.sin(ph)) * 0.09 * sp : 0, base = c.y, gy = _a.y, lift = Math.max(0, base - gy);
-    const hopU = c.hopT > 0 ? Math.PI * (1 - c.hopT / 0.8) : 0, hop = c.hopT > 0 ? Math.sin(hopU) * 2.4 : 0;
+    if (dt > 0) { if (c.spinT > 0) c.spinT = Math.max(0, c.spinT - dt); if (c.bumpT > 0) c.bumpT = Math.max(0, c.bumpT - dt); }
+    const hu = c.hopT > 0 ? 1 - c.hopT / 0.8 : 0, hopU = Math.PI * hu, bu = c.bumpT > 0 ? 1 - c.bumpT / 0.45 : 0;
+    const hop = (c.hopT > 0 ? (c.player ? 3.6 : 2.4) * 4 * hu * (1 - hu) : 0) + (c.bumpT > 0 ? 1.3 * 4 * bu * (1 - bu) : 0); // 포물선
+    const spin = c.spinT > 0 ? (1 - Math.pow(c.spinT / 0.6, 2)) * Math.PI * 2 : 0; // 놓치면 한 바퀴 휘청
     if (dt > 0) { const lv = c.pLat == null ? 0 : (c.lat - c.pLat) / dt; c.latV += (clamp(lv, -30, 30) - c.latV) * (1 - Math.exp(-dt * 10)); }
     c.pLat = c.lat;
     const turn = (_d.tx * _a.tz - _d.tz * _a.tx) / 3; // 1m 에 꺾이는 정도(+ = 왼쪽으로 굽음)
@@ -2484,7 +2513,7 @@ function placeCars(dt) {
     const rollT = c.air ? 0 : clamp(turn * c.v * c.v * 0.004, -0.14, 0.14) + clamp(-c.latV * 0.01, -0.06, 0.06);
     const kk = dt > 0 ? 1 - Math.exp(-dt * 8) : 1; c.yawOff += (yawT - c.yawOff) * kk; c.roll += (rollT - c.roll) * kk;
     const pitch = c.air ? clamp(-c.vy * 0.035, -0.4, 0.4) : -Math.atan(_a.g) - (c.hopT > 0 ? Math.cos(hopU) * 0.22 : 0) + Math.sin(ph * 2) * 0.012 * sp;
-    const yaw = Math.atan2(_a.tx, _a.tz) + c.yawOff, fl = c.flat;
+    const yaw = Math.atan2(_a.tx, _a.tz) + c.yawOff + spin, fl = c.flat;
     c.mesh.position.set(x, base + 0.03 + bounce + hop, z); c.mesh.rotation.set(pitch, yaw, c.roll); c.mesh.scale.set(1 + 0.15 * fl, 1 - 0.5 * fl, 1);
     c.shadow.position.set(x, gy + 0.09, z); c.shadow.rotation.set(-Math.atan(_a.g), yaw, 0);
     const ss = 1 / (1 + (hop + lift) * 0.35); c.shadow.scale.set(c.wid * 0.62 * ss, 1, c.len * 0.62 * ss);
@@ -2563,13 +2592,13 @@ function buildHUD() {
       <div class="col"><div class="top">${two ? `<span class="tag t${i + 1}">${i + 1}P</span>` : ''}<div class="rank"><b>-</b><span>등</span></div>
         <div class="info"><div class="lap"></div><div class="dist"></div><div class="stars">⭐ 0</div></div></div>
         <div class="meter"><span>🏃</span><div class="bar"><i></i></div></div></div>
-      <div class="hint" hidden></div><div class="warn" hidden><span class="wi"></span><span class="wt"></span></div><div class="pmsg"></div>
+      <div class="hint" hidden></div><div class="warn" hidden><i class="wring"></i><span class="wi"></span><span class="wt"></span></div><div class="pmsg"></div>
       ${showTap ? `<div class="pad padL" data-side="L"><span>👣<br>왼발</span></div><div class="pad padR" data-side="R"><span>오른발<br>👣</span></div>
         <button type="button" class="act act-duck" data-act="duck" aria-label="숙이기">🙇<small>숙이기</small></button>
         <button type="button" class="act act-jump" data-act="jump" aria-label="점프">🦘<small>점프</small></button>` : ''}
       <div class="strip">${skHTML('shield')}${showTap ? '<button type="button" class="steer" data-dir="-1" aria-label="왼쪽으로">◀</button>' : ''}${skHTML('boost')}${showTap ? '<button type="button" class="steer" data-dir="1" aria-label="오른쪽으로">▶</button>' : ''}${skHTML('magnet')}</div>`;
     h.dataset.p = i; box.appendChild(h);
-    p.hud = { root: h, rank: $('.rank', h), rankB: $('.rank b', h), lap: $('.lap', h), dist: $('.dist', h), stars: $('.stars', h), speed: $('.meter i', h), hint: $('.hint', h), warn: $('.warn', h), wi: $('.wi', h), wt: $('.wt', h), msg: $('.pmsg', h), sk: Object.fromEntries(SKILLS.map(k => [k, $('.sk-' + k, h)])), last: {} };
+    p.hud = { root: h, rank: $('.rank', h), rankB: $('.rank b', h), lap: $('.lap', h), dist: $('.dist', h), stars: $('.stars', h), speed: $('.meter i', h), hint: $('.hint', h), warn: $('.warn', h), wring: $('.wring', h), wi: $('.wi', h), wt: $('.wt', h), msg: $('.pmsg', h), sk: Object.fromEntries(SKILLS.map(k => [k, $('.sk-' + k, h)])), last: {} };
   });
   const pd = $('#progress-dots'); pd.innerHTML = '';
   G.cars.forEach(c => { const d = el('div', 'dot' + (c.player ? ' me' : '')); d.style.background = c.color; if (c.player) d.textContent = two ? (c.player.i + 1) + 'P' : '나'; pd.appendChild(d); c.dot = d; });
@@ -2608,6 +2637,26 @@ function updateHUD(dt) {
       b.classList.toggle('ready', act <= 0 && p.skill[k] >= 1 && G.state === 'race'); b.classList.toggle('active', act > 0);
     }
     h.root.classList.toggle('boosting', p.boostT > 0);
+    // 장애물 예고(2초 전): 장애물 위 큰 아이콘 · 가운데 «점프!/쪼그려!» + 줄어드는 원 · 띵
+    let wkey = '', wa = null;
+    if (G.state === 'race' && !car.finished) {
+      wa = nextObst(car, ['log', 'puddle', 'arch', 'tunnel'], Math.max(16, car.v * 2.1));
+      if (wa && (wa.time <= 2.0 || wa.d < 14)) {
+        const duck = wa.o.type === 'arch' || wa.o.type === 'tunnel', good = duck ? (p.duckBuf > 0 || p.duckT > 0 || car.flat > 0.5) : (p.jumpBuf > 0 || car.hopT > 0);
+        wkey = (duck ? 'd' : 'j') + (good ? '1' : '0');
+      } else wa = null;
+    }
+    if (wkey !== p.warnKey) {
+      if (wkey && !p.warnKey && wkey[1] === '0') Snd.ding();
+      p.warnKey = wkey; h.warn.hidden = !wkey; h.root.classList.toggle('warning', !!wkey);
+      if (wkey) { const duck = wkey[0] === 'd', good = wkey[1] === '1'; h.wi.textContent = good ? '👍' : duck ? '⬇️' : '🦘'; h.wt.textContent = good ? '좋아!' : duck ? '쪼그려!' : '점프!'; h.warn.classList.toggle('good', good); h.warn.classList.toggle('dk', duck); }
+    }
+    const ws = warnSprite(p.i);
+    if (wa) {
+      const k = clamp(wa.time / 2.0, 0, 1); h.wring.style.transform = `scale(${(1 + 1.3 * k).toFixed(3)})`; h.wring.style.opacity = (0.55 + 0.45 * (1 - k)).toFixed(2);
+      const duck = wkey[0] === 'd', la = wa.o.full ? car.lat : wa.o.lat; trackAt(wa.o.s, _d);
+      ws.material.map = duck ? G.wtex.d : G.wtex.j; ws.position.set(_d.x + _d.nx * la, _d.y + (duck ? 7.2 : 4.8) + Math.sin(G.time * 6) * 0.35, _d.z + _d.nz * la); ws.visible = true;
+    } else ws.visible = false;
     if (!doTxt) continue;
     setTxt(p, 'rank', h.rankB, String(car.rank || '-'));
     const rc = 'rank r' + (car.rank || 4); if (h.rank.className !== rc) h.rank.className = rc;
@@ -2618,24 +2667,26 @@ function updateHUD(dt) {
     let hint = '';
     if (run && ['count', 'race'].includes(G.state) && t - p.seenT <= 900 && !p.legsSeen) hint = '🦵 다리가 보이게 조금 뒤로';
     setTxt(p, 'hint', h.hint, hint); h.hint.hidden = !hint;
-    // 장애물 예고(1.5초 전): 🦘 점프! / 🙇 쪼그려!
-    let wkey = '';
-    if (G.state === 'race' && !car.finished) {
-      const a = nextObst(car, ['log', 'puddle', 'arch', 'tunnel'], Math.max(16, car.v * 1.6));
-      if (a && (a.time <= 1.6 || a.d < 16)) {
-        const duck = a.o.type === 'arch' || a.o.type === 'tunnel', good = duck ? (p.duckBuf > 0 || p.duckT > 0 || car.flat > 0.5) : (p.jumpBuf > 0 || car.hopT > 0);
-        wkey = (duck ? 'd' : 'j') + (good ? '1' : '0');
-      }
-    }
-    if (wkey !== p.warnKey) {
-      p.warnKey = wkey; h.warn.hidden = !wkey; h.root.classList.toggle('warning', !!wkey);
-      if (wkey) { const duck = wkey[0] === 'd', good = wkey[1] === '1'; h.wi.textContent = good ? '👍' : duck ? '🙇' : '🦘'; h.wt.textContent = good ? '좋아!' : duck ? '쪼그려!' : '점프!'; h.warn.classList.toggle('good', good); }
-    }
   }
   if (doTxt) {
     for (const c of G.cars) if (c.dot) c.dot.style.left = (clamp(c.s / (LAPS * G.L), 0, 1) * 100).toFixed(1) + '%';
     const p0 = G.players[0]; if (p0 && G.state === 'race') Snd.engine(clamp(p0.car.v / (G.V0 * 1.5), 0, 1));
   }
+}
+function warnTex(col, dir) {
+  return canvasTex(128, 128, g => {
+    g.fillStyle = col; g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.fill(); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath();
+    if (dir > 0) { g.moveTo(64, 20); g.lineTo(100, 62); g.lineTo(77, 62); g.lineTo(77, 102); g.lineTo(51, 102); g.lineTo(51, 62); g.lineTo(28, 62); }
+    else { g.moveTo(64, 108); g.lineTo(100, 66); g.lineTo(77, 66); g.lineTo(77, 26); g.lineTo(51, 26); g.lineTo(51, 66); g.lineTo(28, 66); }
+    g.closePath(); g.fill();
+  });
+}
+function warnSprite(i) { // 장애물 위에 뜨는 큰 아이콘(사람마다 하나 · 한 번 만들어 계속 씀)
+  if (!G.wtex) G.wtex = { j: warnTex('#ff7a1a', 1), d: warnTex('#9b6bff', -1) };
+  if (!G.wspr) G.wspr = [];
+  if (!G.wspr[i]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: G.wtex.j, transparent: true, depthTest: false, depthWrite: false })); s.scale.set(4.6, 4.6, 1); s.renderOrder = 999; s.visible = false; G.scene.add(s); G.wspr[i] = s; }
+  return G.wspr[i];
 }
 let cmTO = 0;
 function centerMsg(text, ms = 800, small = false) { const e = $('#center-msg'); e.textContent = text; e.classList.toggle('small', small); e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); clearTimeout(cmTO); if (ms) cmTO = setTimeout(() => e.classList.remove('show'), ms); }
@@ -2906,6 +2957,31 @@ function wire() {
 
 /* 시험용 손잡이 */
 window.__debug = {
+  objStat(i = 0) { const p = G.players[i]; if (!p) return null; const c = p.car; return { s: +c.s.toFixed(1), v: +(c.v / G.V0).toFixed(2), f: +((p.f || 0) / 1.35).toFixed(2), hits: p.hits || 0, nice: p.nice || 0, jumps: p.gJumps || 0, jumpsFar: p.gJumpsFar || 0, squats: p.gSquats || 0, near: !!(p.gs && p.gs.near), hop: c.hopT > 0, flat: +c.flat.toFixed(2), jumpBuf: +(p.jumpBuf || 0).toFixed(2), duckBuf: +(p.duckBuf || 0).toFixed(2), warn: p.warnKey, sprite: !!(G.wspr && G.wspr[i] && G.wspr[i].visible), state: G.state, rt: +G.raceTime.toFixed(2), L: +G.L.toFixed(1) }; },
+  toObst(types, sec = 2, i = 0) { // 시험: 그 종류 장애물 sec 초 앞(지금 속도로)에 차를 놓고 같은 줄로
+    const p = G.players[i]; if (!p) return null; const ts = types.split(','), c = p.car, v = Math.max(c.v, 3), d = v * sec;
+    const o = G.obst.filter(x => ts.includes(x.type) && x.s - d > 15).sort((a, b) => a.s - b.s)[0]; if (!o) return null;
+    c.s = c.prevS = o.s - d; setGround(c); let k = 0; for (const a of G.cars) if (a.isAI) { a.s = a.prevS = o.s + 30 + 9 * k++; setGround(a); }
+    if (!o.full) { c.lat = c.latTarget = o.lat; p.dbgSteer = clamp((o.lat - p.home) / LAT_MAX, -1, 1); }
+    return { type: o.type, s: +o.s.toFixed(1), at: +c.s.toFixed(1), v: +(v / G.V0).toFixed(2) };
+  },
+  fakeAct(kind, amt = 0.13, ms = 150, fps = 15, mx = 0.5) { // 시험: jump(몸 전체가 amt 만큼 0.4초 올라갔다 내려옴) · squat(엉덩이 · 어깨가 amt 만큼 내려가 ms 버팀) · stand
+    const T = 0.26, base = { 0: [0, 0.16], 11: [0.07, 0.3], 12: [-0.07, 0.3], 13: [0.1, 0.43], 14: [-0.1, 0.43], 15: [0.11, 0.54], 16: [-0.11, 0.54], 23: [0.045, 0.56], 24: [-0.045, 0.56], 25: [0.05, 0.73], 26: [-0.05, 0.73], 27: [0.05, 0.9], 28: [-0.05, 0.9] };
+    const t0 = nowMs(), r = rng(11), R = 60;
+    G.fakeFps = fps; G.fakeFn = t => {
+      const e = t - t0; let up = 0, dn = 0;
+      if (kind === 'jump') { const u = e / 400; if (u > 0 && u < 1) up = Math.sin(Math.PI * u) * amt * T; }
+      else if (kind === 'squat') dn = (e < 0 ? 0 : e < R ? e / R : e < R + ms ? 1 : e < 2 * R + ms ? 1 - (e - R - ms) / R : 0) * amt * T;
+      const lm = [];
+      for (let k = 0; k < 33; k++) {
+        const q = base[k] || [0, 0.16], j = () => (r() - 0.5) * 0.004; let y = q[1] + j();
+        if (kind === 'jump') y -= up; else if (k < 25) y += dn; else if (k < 27) y += dn * 0.5;
+        lm.push({ x: mx + q[0] + j(), y, z: 0, visibility: 0.9 });
+      }
+      return lm;
+    };
+    return true;
+  },
   setSpeed(v, i = 0) { const p = G.players[i]; if (p) p.dbgSpeed = v == null ? null : +v; return !!p; },
   setSteer(v, i = 0) { const p = G.players[i]; if (p) p.dbgSteer = v == null ? null : clamp(+v, -1, 1); return !!p; },
   jump(i = 0) { const p = G.players[i]; if (p) actJump(p); return !!p; },
