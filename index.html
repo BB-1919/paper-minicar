@@ -100,11 +100,29 @@ button.two[aria-pressed="true"]{border-color:var(--orange);background:#fff0d9}
 #rect-canvas{touch-action:none;cursor:crosshair}
 #cut-busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;background:rgba(255,255,255,.7)}
 .cut-side{display:flex;flex-direction:column;gap:10px}
+.stat-panel{display:flex;flex-direction:column;gap:4px}
+.stat-panel .nick{font-weight:900;font-size:clamp(15px,.6vw + 12px,20px)}.stat-panel .nick b{color:#e8434f;font-size:1.18em;margin-left:4px}
+.srow{display:grid;grid-template-columns:6.6em 1fr 1.4em;align-items:center;gap:8px;font-weight:900;font-size:clamp(13px,.5vw + 11px,17px)}
+.srow>b{text-align:right}.sbar{height:13px;border-radius:999px;background:#e3e8ef;overflow:hidden}.sbar i{display:block;height:100%;border-radius:999px;transition:width .3s}
+.srow.k0 .sbar i{background:#ffbf1f}.srow.k1 .sbar i{background:#ff6b4a}.srow.k2 .sbar i{background:#3a86ff}.srow.k3 .sbar i{background:#e8434f}
+.smini{display:flex;gap:3px;justify-content:center;margin-top:3px}.smini i{width:15px;height:6px;border-radius:3px;background:#e3e8ef;overflow:hidden;display:block}.smini i b{display:block;height:100%}
+.smini i:nth-child(1) b{background:#ffbf1f}.smini i:nth-child(2) b{background:#ff6b4a}.smini i:nth-child(3) b{background:#3a86ff}.smini i:nth-child(4) b{background:#e8434f}
 .panel{background:#fff;border-radius:20px;padding:10px 14px}
 .panel label,.panel b{font-weight:900;font-size:clamp(17px,.6vw + 14px,22px)}
 .slider-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
 .warn-box{background:#fff3cd;border:3px solid #ffcc4d;border-radius:20px;padding:10px 12px;font-weight:800;font-size:clamp(16px,.6vw + 13px,20px);text-align:center}
 .warn-box .row2{margin-top:8px}
+.pose-panel b{margin-right:8px}
+#pose-label{font-weight:900;color:#ff5a5f;font-size:clamp(16px,.5vw + 13px,20px)}
+.pose-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pose-btn{min-width:60px;min-height:56px;font-size:26px;background:var(--yellow)}
+.pose-row .seg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vw{border:0;border-radius:16px;min-height:56px;font-weight:900;font-size:clamp(15px,.5vw + 12px,19px);background:#eef6fb;color:#1d2b3a;font-family:inherit}
+.vw[aria-pressed=true]{background:#5ee38a;box-shadow:0 3px 0 rgba(29,43,58,.18)}
+.pose-help{font-size:clamp(13px,.4vw + 11px,16px);font-weight:800;color:#5a6b7b;margin-top:6px;text-align:center}
+.shoot-guide{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.75);border-radius:16px;padding:4px 12px;font-weight:900;font-size:clamp(15px,.6vw + 12px,20px)}
+.shoot-guide svg{width:78px;height:44px;flex:none}
+.shoot-guide small{display:block;font-size:.72em;font-weight:800;opacity:.8}
 .rect-help{background:#fffbe6;border-radius:20px;padding:12px;font-weight:900;font-size:clamp(18px,.8vw + 14px,24px);text-align:center}
 .name-box{background:#fff;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .name-box label{font-weight:900;font-size:18px}
@@ -186,8 +204,26 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 /* 카메라 창 */
 #cam-box{position:absolute;z-index:9;border-radius:18px;overflow:hidden;background:#000;border:4px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);aspect-ratio:var(--ar,1.3333);pointer-events:none}
 #cam-box video,#cam-box canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:fill}
-#cam-box.pip{right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));width:clamp(140px,24vw,300px)}
-@media (orientation:portrait){#cam-box.pip{bottom:calc(clamp(56px,15vmin,132px) + 30px + var(--sab));width:clamp(120px,32vw,220px)}}
+#s-race{--pipw:clamp(150px,22vw,300px)}#s-race.pbig{--pipw:clamp(230px,38vw,480px)}
+#cam-box.pip{right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));width:var(--pipw);pointer-events:auto;cursor:pointer;transition:width .2s}
+@media (orientation:portrait){#s-race{--pipw:clamp(130px,32vw,230px)}#s-race.pbig{--pipw:clamp(200px,60vw,400px)}}
+#cam-guide{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#cam-box.big #cam-guide{display:block}
+#cam-guide .sil{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:1.6;stroke-dasharray:4 3}
+#cam-guide .floor{fill:none;stroke:#ffd23f;stroke-width:1.6}
+#cam-guide.ok .sil{stroke:#3ccf6e;fill:rgba(60,207,110,.2);stroke-dasharray:none}
+#cam-tip{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-weight:900;font-size:clamp(13px,2.2vmin,20px);text-shadow:0 1px 3px #000;display:none;pointer-events:none}
+#cam-box.big #cam-tip{display:block}
+#pos-bar{position:absolute;z-index:9;right:calc(12px + var(--sar));bottom:calc(12px + var(--sab) + var(--pipw) / var(--ar,1.3333) + 16px);width:var(--pipw);height:34px;border-radius:999px;background:rgba(29,43,58,.62);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-weight:900;font-size:18px;pointer-events:none}
+#pos-bar::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.55)}
+#pos-bar i{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--yellow);left:50%;box-shadow:0 0 0 3px #fff}
+#lost-msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:10;background:rgba(29,43,58,.8);color:#fff;border-radius:28px;padding:16px 30px;font-weight:900;font-size:clamp(28px,6.5vmin,62px);text-align:center;pointer-events:none;white-space:nowrap}
+#lost-msg .arr{display:block;font-size:1.5em;line-height:1.1;animation:nudge .55s ease-in-out infinite alternate}
+@keyframes nudge{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.phud.runmode .strip{display:none}
+.lostmode .phud .warn,.lostmode .phud .pmsg,.lostmode .phud .hint,.lostmode #center-msg{visibility:hidden}
+.phud.warning .pmsg,.phud.warning .hint{visibility:hidden}
+.phud.runmode .hint{font-size:3.6cqmin;top:20%}
 #cam-box.pip.mid{right:auto;left:50%;transform:translateX(-50%);width:clamp(120px,19vw,240px)}
 #cam-box.big{left:50%;top:calc(var(--sat) + 21vh);transform:translateX(-50%);height:min(44vh,calc(92vw / var(--ar,1.3333)));border-width:10px;border-radius:26px}
 #cam-box.st-body{border-color:#ff9f1c}#cam-box.st-center{border-color:#ffd23f}#cam-box.st-practice{border-color:#7fd3ff}#cam-box.st-done{border-color:#3ccf6e}
@@ -260,6 +296,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     <h1 class="outline">종이 미니카 경주</h1>
     <p class="sub">내가 접은 차로 종이 나라를 달려요!</p>
     <label class="btn big primary" for="file-cam">📸 내 미니카 찍기</label>
+    <div class="shoot-guide"><svg viewBox="0 0 78 44" aria-hidden="true"><rect x="22" y="2" width="34" height="9" rx="3" fill="#1d2b3a"/><circle cx="39" cy="10" r="2.2" fill="#7fd3ff"/><path d="M33 13 L24 33 M45 13 L54 33" stroke="#ff5a5f" stroke-width="2" stroke-dasharray="3 3"/><path d="M39 14 v12" stroke="#ff5a5f" stroke-width="3"/><path d="M34 24 L39 31 L44 24 Z" fill="#ff5a5f"/><path d="M14 40 L26 34 L54 33 L66 37 L66 40 Z" fill="#ffcf33" stroke="#1d2b3a" stroke-width="1.5"/><path d="M2 41 H76" stroke="#8aa1b4" stroke-width="2"/></svg><span>차를 위에서 찍어요<small>진한 색 바닥 위에서 찍으면 더 잘 돼요</small></span></div>
     <label class="btn ghost" for="file-pick">🖼️ 사진첩에서 고르기</label>
     <div class="row2">
       <button type="button" class="btn" id="btn-quick">🚗 그냥 해 보기</button>
@@ -304,6 +341,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
         <div id="cut-busy" hidden>사진을 보는 중…</div>
       </div>
       <div class="cut-side">
+        <div id="stat-box" class="panel stat-panel" hidden>
+          <div class="nick">별명<b id="stat-nick">-</b></div>
+          <div class="srow k0"><span>⚡ 최고속도</span><div class="sbar"><i></i></div><b>-</b></div>
+          <div class="srow k1"><span>🚀 가속</span><div class="sbar"><i></i></div><b>-</b></div>
+          <div class="srow k2"><span>🌀 코너링</span><div class="sbar"><i></i></div><b>-</b></div>
+          <div class="srow k3"><span>🔥 부스터</span><div class="sbar"><i></i></div><b>-</b></div>
+        </div>
         <div id="cut-warn" class="warn-box" hidden>
           <div id="cut-warn-text">차를 잘 못 찾았어요</div>
           <div class="row2">
@@ -315,6 +359,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
           <div class="panel">
             <label for="cut-strength">배경 지우기 세기</label>
             <div class="slider-row"><span>약하게</span><input type="range" id="cut-strength" min="0" max="100" value="50"><span>세게</span></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="panel pose-panel">
+            <b>앞쪽 고르기</b><span id="pose-label">앞 ▲</span>
+            <div class="pose-row">
+              <button type="button" class="btn pose-btn" id="pose-l" aria-label="왼쪽으로 돌리기">◀</button>
+              <div class="seg"><button type="button" class="vw" data-view="top" aria-pressed="true">⬇ 위에서</button><button type="button" class="vw" data-view="side" aria-pressed="false">➡ 옆에서</button></div>
+              <button type="button" class="btn pose-btn" id="pose-r" aria-label="오른쪽으로 돌리기">▶</button>
+            </div>
+            <div class="pose-help">차 코가 빨간 «앞» 쪽을 보게 돌려요</div>
           </div>
           <div style="height:10px"></div>
           <button type="button" id="btn-cut-ok" class="btn big go">✔ 이 차 맞아!</button>
@@ -365,7 +419,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
       </div>
     </div>
   </div>
-  <div id="cam-box" hidden><video id="cam" playsinline muted autoplay></video><canvas id="cam-draw"></canvas><div id="cam-label">📷 나</div></div>
+  <div id="cam-box" hidden><video id="cam" playsinline muted autoplay></video><canvas id="cam-draw"></canvas>
+    <svg id="cam-guide" viewBox="0 0 133 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <circle class="sil" cx="66.5" cy="15" r="8.5"/><path class="sil" stroke-linejoin="round" d="M53 28H80L88 56L84 57L80 40L78 58L77 82H69L66.5 62L64 82H56L55 58L53 40L49 57L45 56Z"/>
+      <ellipse class="floor" cx="66.5" cy="93" rx="17" ry="3.2"/><path class="floor" d="M66.5 88v10"/>
+    </svg>
+    <div id="cam-tip">📏 기기는 1m 높이 · 2~3걸음 뒤에 서요</div><div id="cam-label">📷 나</div></div>
+  <div id="pos-bar" hidden><span>◀</span><i></i><span>▶</span></div>
+  <div id="lost-msg" hidden>가운데로 와요<span class="arr">⬅</span></div>
 </section>
 
 <!-- 4. 결과 -->
@@ -457,7 +518,7 @@ const Garage = {
     return Array.isArray(g) ? g.filter(c => c && c.id && typeof c.img === 'string' && c.img.startsWith('data:image/')).slice(0, 6) : [];
   },
   save(l) { l = l.slice(0, 6); while (l.length) { if (LS.set(GKEY, l)) return true; l = l.slice(0, -1); } return false; },
-  add(car) { const l = this.list().filter(c => c.id !== car.id); l.unshift({ id: car.id, name: car.name, img: car.img, driver: car.driver || '', face: car.face || '' }); return this.save(l); },
+  add(car) { const l = this.list().filter(c => c.id !== car.id); l.unshift({ id: car.id, name: car.name, img: car.img, view: car.view || '', stat: car.stat || null, driver: car.driver || '', face: car.face || '' }); return this.save(l); },
   update(id, patch) { const l = this.list(); const c = l.find(x => x.id === id); if (c) { Object.assign(c, patch); this.save(l); } },
   remove(id) { this.save(this.list().filter(c => c.id !== id)); },
 };
@@ -537,43 +598,374 @@ function unlockAudio() { Snd.unlock(); if (Snd.ok()) UNLOCK_EV.forEach(e => wind
 UNLOCK_EV.forEach(e => window.addEventListener(e, unlockAudio, true));
 
 /* ============================== 2. 색종이 차 · 이름 ============================== */
+/* 종이접기 레이싱카 — 종이접기 책 결: 뾰족한 앞코 · 뒤로 갈수록 넓고 낮은 쐐기 몸통 · 겹겹 삼각 날개 판 · 뒤 뿔 지느러미
+   · 면마다 다른 밝기(flat shading) · 주색 + 흰/회색 + 포인트색. 책 속 차 하나를 본뜨지 않고 결만 따서 우리 차 6종. */
 const PAPER = [
-  { key: 'blue', name: '파랑이', col: ['#3a86ff', '#1f5fcf', '#8fbaff'] },
-  { key: 'yellow', name: '노랑이', col: ['#ffcf33', '#d9a200', '#ffe68a'] },
-  { key: 'green', name: '초록이', col: ['#3ccf6e', '#21994c', '#9bf0b9'] },
-  { key: 'pink', name: '분홍이', col: ['#ff6fae', '#d63d82', '#ffb8d8'] },
-  { key: 'purple', name: '보라돌이', col: ['#9b6bff', '#6a3fd1', '#c9b0ff'] },
+  { key: 'blue', name: '파랑이', col: ['#2f6fd6', '#eef2f7', '#ffd23f'] },
+  { key: 'navy', name: '남색이', col: ['#24357e', '#c9d2dc', '#e8434f'] },
+  { key: 'ochre', name: '노을이', col: ['#d0892f', '#fff3df', '#3b2a20'] },
+  { key: 'green', name: '초록이', col: ['#1f8a5c', '#f4f7f2', '#ffcf33'] },
+  { key: 'black', name: '깜장이', col: ['#2a2d36', '#e8434f', '#f2f2f2'] },
+  { key: 'sky', name: '하늘이', col: ['#41b2e6', '#1d3f8f', '#ffffff'] },
 ];
 const AI_NAMES = ['번개', '거북이', '로켓', '달팽이', '바람이', '쿵쾅이'];
 const AI_COLORS = ['#ffcf33', '#3ccf6e', '#9b6bff', '#ff9f1c'];
-function drawPaperCar([base, dark, light], num) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 170;
-  const g = c.getContext('2d'); g.lineJoin = 'round';
-  const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); };
-  const body = [[12, 124], [14, 88], [56, 76], [88, 38], [170, 36], [206, 76], [242, 88], [246, 124]];
-  poly(body, base);
-  poly([[14, 88], [56, 76], [100, 104], [14, 104]], light);
-  poly([[206, 76], [242, 88], [244, 104], [160, 104]], dark);
-  poly([[12, 110], [246, 110], [246, 124], [12, 124]], dark);
-  poly([[96, 46], [140, 45], [140, 74], [68, 74]], '#e6f6ff');
-  poly([[148, 45], [166, 44], [196, 74], [148, 74]], '#cfeeff');
-  g.strokeStyle = dark; g.lineWidth = 3;
-  [[[56, 76], [100, 104]], [[206, 76], [160, 104]], [[88, 38], [100, 104]], [[170, 36], [160, 104]]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); });
-  g.beginPath(); body.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.lineWidth = 4; g.strokeStyle = 'rgba(29,43,58,.55)'; g.stroke();
-  for (const wx of [66, 194]) {
-    g.fillStyle = '#2b2f36'; g.beginPath(); g.arc(wx, 126, 25, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#dfe3e8'; g.beginPath(); g.arc(wx, 126, 10, 0, Math.PI * 2); g.fill();
+// 몸통: hw 뒤쪽 반폭 · H 등 높이. 날개 판 [앞뿌리 t, 뒤뿌리 t, 몸 밖으로 뻗는 길이, 끝 높이, 끝 t, 색] (t: 0 = 꼬리 · 1 = 앞코 · 음수 = 꼬리 뒤)
+// 뿔 [x, 높이, 끝 t, 색] (좌우 한 쌍) · 등 지느러미 [높이, 끝 t, 색] · 앞 날개 색(-1 = 없음) · 앞코 포인트색
+const RACERS = [ // 날개 [앞뿌리 t, 뒤뿌리 t, 뻗는 길이, 끝 높이, 끝 t, 겹 수, 겹마다 색] · 뿔 [x, 높이, 끝 t, 색, 가운데 하나 더]
+  { hw: 0.95, H: 0.62, wing: [0.62, 0.12, 1.25, 0.18, -0.22, 3, [0, 1, 2]], horn: [0.3, 1.35, -0.15, 0, false], noseAcc: true, stat: [6, 4, 5, 5] },
+  { hw: 0.85, H: 0.68, wing: [0.6, 0.08, 1.05, 0.22, -0.3, 2, [0, 1]], horn: [0.28, 1.5, -0.18, 2, true], noseAcc: false, stat: [4, 6, 6, 4] },
+  { hw: 1.05, H: 0.56, wing: [0.55, 0.14, 1.45, 0.14, -0.06, 3, [0, 1, 0]], horn: [0.42, 1.2, -0.1, 0, false], noseAcc: true, stat: [7, 3, 4, 6] },
+  { hw: 0.9, H: 0.64, wing: [0.6, 0.12, 1.15, 0.2, -0.2, 2, [0, 2]], horn: [0.32, 1.3, -0.12, 1, true], noseAcc: false, stat: [5, 5, 6, 4] },
+  { hw: 0.9, H: 0.62, wing: [0.62, 0.1, 1.2, 0.18, -0.25, 3, [0, 1, 2]], horn: [0.3, 1.5, -0.15, 1, false], noseAcc: true, stat: [4, 7, 4, 5] },
+  { hw: 1.0, H: 0.6, wing: [0.64, 0.16, 1.55, 0.28, -0.12, 2, [0, 2]], horn: [0.36, 1.3, -0.1, 1, true], noseAcc: false, stat: [6, 4, 3, 7] },
+];
+function TriBuf(seed) { // 삼각형 모으기(색은 면마다 · seed 가 있으면 종이마다 밝기를 조금씩 다르게)
+  const p = [], c = [], r = seed == null ? null : rng(seed);
+  return {
+    p, c,
+    jit(...v) { if (!r) return 1; let x = 0, y = 0, z = 0; for (const q of v) { x += Math.abs(q[0]); y += q[1]; z += q[2]; } const h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed) * 43758.5453; return 1 + (h - Math.floor(h) - 0.5) * 0.1; },
+    tri(a, b, d, col, jj) { const j = jj ?? this.jit(a, b, d); p.push(...a, ...b, ...d); for (let k = 0; k < 3; k++) c.push(col.r * j, col.g * j, col.b * j); },
+    quad(a, b, d, e, col) { const j = this.jit(a, b, d, e); this.tri(a, b, d, col, j); this.tri(a, d, e, col, j); },
+    plate(a, b, t, col, lift) { // 접힌 삼각 판: 뿌리(a-b) 가운데를 접어 올려 두 면으로
+      const m = [(a[0] + b[0]) / 2 + lift[0], (a[1] + b[1]) / 2 + lift[1], (a[2] + b[2]) / 2 + lift[2]], j = this.jit(a, b, t);
+      this.tri(a, m, t, col, j); this.tri(m, b, t, col, j * 0.94);
+    },
+    geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; },
+  };
+}
+const paperMat = map => new THREE.MeshLambertMaterial({ ...(map ? { map } : { vertexColors: true }), color: 0xb8b8b8, flatShading: true, side: THREE.DoubleSide }); // 밝은 빛에 하얗게 날아가지 않게
+function origamiTris(vi, cols) { // 로컬: +z 앞 · +x 왼쪽 · +y 위
+  const R = RACERS[vi % RACERS.length], C = cols.map(h => new THREE.Color(h)), dark = C[0].clone().multiplyScalar(0.62);
+  const tb = TriBuf(97 + vi * 31), TAIL = -2.1, NOSE = 2.4, zt = t => TAIL + t * (NOSE - TAIL);
+  const wt = t => R.hw * (t < 0.35 ? 1 : Math.max(0.03, 1 - Math.pow((t - 0.35) / 0.65, 1.1)));
+  const rt = t => R.H * (t < 0.25 ? 0.84 + 0.64 * t : 1 - 0.78 * (t - 0.25) / 0.75);
+  const sht = t => rt(t) * 0.55 + 0.05, EY = 0.1;
+  const topY = (x, t) => { const w = wt(t), ax = Math.abs(x), s = w * 0.58; return ax <= s ? rt(t) + (sht(t) - rt(t)) * (ax / s) : sht(t) + (EY - sht(t)) * Math.min(1, (ax - s) / (w - s)); };
+  const T = [0, 0.18, 0.4, 0.6, 0.78, 0.9, 1];
+  const S = T.map(t => { const w = wt(t), z = zt(t); return { t, Lb: [w * 0.9, 0.03, z], Le: [w, EY, z], Ls: [w * 0.58, sht(t), z], M: [0, rt(t), z], Rs: [-w * 0.58, sht(t), z], Re: [-w, EY, z], Rb: [-w * 0.9, 0.03, z] }; });
+  for (let i = 0; i < S.length - 1; i++) {
+    const a = S[i], b = S[i + 1], top = R.noseAcc && i >= S.length - 3 ? C[2] : C[0];
+    tb.quad(a.Lb, b.Lb, b.Le, a.Le, dark); tb.quad(a.Le, b.Le, b.Ls, a.Ls, C[1]);
+    tb.quad(a.Ls, b.Ls, b.M, a.M, top); tb.quad(a.M, b.M, b.Rs, a.Rs, top);
+    tb.quad(a.Rs, b.Rs, b.Re, a.Re, C[1]); tb.quad(a.Re, b.Re, b.Rb, a.Rb, dark);
+    tb.quad(a.Lb, b.Lb, b.Rb, a.Rb, dark);
   }
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(124, 92, 15, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#1d2b3a'; g.font = '900 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(num), 124, 93);
-  return c.toDataURL('image/png');
+  const s0 = S[0], back = [s0.Lb, s0.Le, s0.Ls, s0.M, s0.Rs, s0.Re, s0.Rb], bc = [0, 0.25, TAIL];
+  for (let i = 0; i < back.length - 1; i++) tb.tri(bc, back[i], back[i + 1], dark);
+  // 가운데 마름모(지붕 접힘)
+  const ct = 0.5, cz = zt(ct), cy = rt(ct), cw = wt(ct) * 0.32, ap = [0, cy + 0.22, cz - 0.1], cf = [0, cy - 0.02, cz + 0.55], cb = [0, rt(0.3) - 0.02, zt(0.3)], cl = [cw, topY(cw, ct) + 0.02, cz], cr = [-cw, topY(cw, ct) + 0.02, cz];
+  tb.tri(cf, cl, ap, C[1]); tb.tri(cf, ap, cr, C[1]); tb.tri(cl, cb, ap, C[2]); tb.tri(ap, cb, cr, C[2]);
+  const [ta, tb2, out, ty, tt, nL, wc] = R.wing, [hx, hh, htt, hci, hsp] = R.horn;
+  for (const sx of [1, -1]) {
+    // 겹 날개: 맨 아래 판을 뿌리 가운데(M0) 기준으로 작게 줄인 판을 위로 겹겹(같은 꼴 · 평행) — 판끼리 안 뚫림
+    const xa = wt(ta) * 0.95, xb = wt(tb2) * 0.95, A0 = [sx * xa, topY(xa, ta) + 0.01, zt(ta)], B0 = [sx * xb, topY(xb, tb2) + 0.01, zt(tb2)], T0 = [sx * (R.hw + out), ty, zt(tt)];
+    const M0 = A0.map((v, i) => (v + B0[i]) / 2);
+    for (let k = 0; k < nL; k++) {
+      const s = [1, 0.68, 0.42][k], up = 0.08 * k, P = q => [M0[0] + s * (q[0] - M0[0]), M0[1] + s * (q[1] - M0[1]) + up, M0[2] + s * (q[2] - M0[2])];
+      tb.plate(P(A0), P(B0), P(T0), C[wc[k]], [0, 0.05, 0]);
+    }
+    // 뒤 뿔: 한 쌍(+가운데 하나) 모두 같은 각도로 뒤로 누움
+    const A = [sx * hx, topY(hx, 0.42) - 0.03, zt(0.42)], B = [sx * hx, topY(hx, 0.06) - 0.03, zt(0.06)], Tp = [sx * hx, hh, zt(htt)];
+    tb.plate(A, B, Tp, C[hci], [sx * 0.1, 0, 0]);
+  }
+  if (hsp) tb.plate([0, rt(0.42) - 0.03, zt(0.42)], [0, rt(0.06) - 0.03, zt(0.06)], [0, hh + 0.1, zt(htt)], C[hci === 0 ? 1 : 0], [0.1, 0, 0]);
+  return tb;
+}
+function boundsOf(p) { let x0 = 1e9, x1 = -1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.length; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y1 = Math.max(y1, p[i + 1]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]); } return { x0, x1, y1, z0, z1 }; }
+function buildOrigami(vi, cols) {
+  const tb = origamiTris(vi, cols), b = boundsOf(tb.p), g = new THREE.Group(); g.add(new THREE.Mesh(tb.geo(), paperMat()));
+  return { group: g, len: b.z1 - b.z0, wid: b.x1 - b.x0, hgt: b.y1 };
+}
+function drawRacerTop(vi, cols) { // 위에서 본 그림(이름표 · 차고 · 시상대) — 3D 모양을 그대로 위에서 그림 · 앞코가 위
+  const tb = origamiTris(vi, cols), p = tb.p, c = tb.c, b = boundsOf(p), cv = document.createElement('canvas'); cv.width = 170; cv.height = 256;
+  const g = cv.getContext('2d'), k = Math.min(156 / (b.x1 - b.x0), 242 / (b.z1 - b.z0)), ox = 85 + (b.x1 + b.x0) / 2 * k, oz = 128 + (b.z1 + b.z0) / 2 * k;
+  const L = new THREE.Vector3(-0.35, 1, 0.45).normalize(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3(), col = new THREE.Color();
+  const tris = []; for (let i = 0; i < p.length; i += 9) tris.push(i);
+  tris.sort((i, j) => (p[i + 1] + p[i + 4] + p[i + 7]) - (p[j + 1] + p[j + 4] + p[j + 7]));
+  g.lineJoin = 'round';
+  for (const i of tris) {
+    e1.set(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]); e2.set(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]); n.crossVectors(e1, e2).normalize(); if (n.y < 0) n.negate();
+    const sh = 0.6 + 0.4 * Math.max(0, n.dot(L)); col.setRGB(c[i] * sh, c[i + 1] * sh, c[i + 2] * sh);
+    g.beginPath(); g.moveTo(ox - p[i] * k, oz - p[i + 2] * k); g.lineTo(ox - p[i + 3] * k, oz - p[i + 5] * k); g.lineTo(ox - p[i + 6] * k, oz - p[i + 8] * k); g.closePath();
+    g.fillStyle = col.getStyle(); g.fill(); g.strokeStyle = col.multiplyScalar(0.72).getStyle(); g.lineWidth = 0.8; g.stroke();
+  }
+  return cv.toDataURL('image/png');
 }
 let _paper = null;
-function paperCars() { if (!_paper) _paper = PAPER.map((p, i) => ({ id: 'paper-' + p.key, name: p.name, img: drawPaperCar(p.col, i + 1), color: p.col[0], paper: true })); return _paper; }
+const STAT_ICON = ['⚡', '🚀', '🌀', '🔥'], NICK1 = ['번개', '로켓', '회오리', '불꽃'], NICK2 = ['질주', '출발', '날개', '꼬리'];
+const STAT_WHY = ['길쭉한 몸이라 곧은 길에서 쭉 뻗었어요', '가벼운 몸이라 출발이 빨랐어요', '날개가 많아 커브를 잘 돌았어요', '알록달록해서 부스터가 빨리 찼어요'];
+function spreadStats(r) { // 0~1 네 값 → 합 20 · 칸마다 2~8(모두 센 차는 없게)
+  const wsum = r.reduce((a, v) => a + 0.3 + v, 0); let s = r.map(v => 2 + 12 * (0.3 + v) / wsum);
+  for (let it = 0; it < 3; it++) { let over = 0; s = s.map(v => { if (v > 8) { over += v - 8; return 8; } return v; }); if (!over) break; const free = s.map(v => Math.max(0, 8 - v)), fs = free.reduce((a, b) => a + b, 0) || 1; s = s.map((v, i) => v + over * free[i] / fs); }
+  const fl = s.map(v => Math.floor(v)); let left = 20 - fl.reduce((a, b) => a + b, 0);
+  for (const [, i] of s.map((v, i) => [v - fl[i], i]).sort((a, b) => b[0] - a[0])) { if (left <= 0) break; if (fl[i] < 8) { fl[i]++; left--; } }
+  return fl;
+}
+function carStats(src, view = 'top') { // 오린 차 그림(앞코가 위 · 옆이면 오른쪽)에서 능력치
+  const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height; if (!sw || !sh) return [5, 5, 5, 5];
+  const k = 64 / Math.max(sw, sh), w = Math.max(4, Math.round(sw * k)), h = Math.max(4, Math.round(sh * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 128, bins = new Float32Array(12);
+  let area = 0, per = 0, x0 = w, x1 = -1, y0 = h, y1 = -1, sat = 0, ncol = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!on(x, y)) continue; area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    if (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1)) per++;
+    const j = (y * w + x) * 4, r = d[j], gg = d[j + 1], b = d[j + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), s = (mx - mn) / Math.max(1, mx);
+    if (s > 0.28 && mx > 50) { let hu = mx === r ? (gg - b) / (mx - mn) : mx === gg ? 2 + (b - r) / (mx - mn) : 4 + (r - gg) / (mx - mn); hu = ((hu * 60) + 360) % 360; bins[Math.floor(hu / 30) % 12]++; sat += s; ncol++; }
+  }
+  if (!area) return [5, 5, 5, 5];
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, L = view === 'side' ? bw : bh, Wd = view === 'side' ? bh : bw;
+  const elong = L / Math.max(1, Wd), fill = area / Math.max(1, L * L), jag = per * per / (4 * Math.PI * area);
+  let nb = 0; for (const v of bins) if (v > ncol * 0.08) nb++;
+  const colF = ncol / area, avgS = ncol ? sat / ncol : 0;
+  return spreadStats([clamp((elong - 0.9) / 1.1, 0, 1), clamp((0.55 - fill) / 0.35, 0, 1), clamp((jag - 2) / 5, 0, 1), clamp((nb - 1) / 3 * 0.55 + avgS * colF * 0.9, 0, 1)]);
+}
+function statNick(st) { const o = [0, 1, 2, 3].sort((a, b) => st[b] - st[a] || a - b); return NICK1[o[0]] + ' ' + NICK2[o[1]]; }
+function statMul(st) { const d = (st || [5, 5, 5, 5]).map(v => (v - 5) / 3); return { v: 1 + d[0] * 0.08, a: 1 + d[1] * 0.2, c: 1 + d[2] * 0.15, b: 1 + d[3] * 0.15 }; } // 경주에 주는 힘 ±10% 안
+function paintStats(st) {
+  const box = $('#stat-box'); if (!st) { box.hidden = true; return; }
+  $('#stat-nick').textContent = statNick(st);
+  $$('.srow', box).forEach((r, i) => { r.querySelector('i').style.width = (st[i] / 8 * 100).toFixed(0) + '%'; r.querySelector('b').textContent = st[i]; });
+}
+function statMini(st) { const d = el('div', 'smini'); if (!st) return d; d.title = st.map((v, i) => STAT_ICON[i] + v).join(' '); for (const v of st) { const i = el('i'), b = el('b'); b.style.width = (v / 8 * 100).toFixed(0) + '%'; i.appendChild(b); d.appendChild(i); } return d; }
+function defStats(def) { if (def.stat) return def.stat; if (def.paper) return RACERS[(def.variant || 0) % RACERS.length].stat; return def.imgEl ? carStats(def.imgEl, def.view || 'top') : [5, 5, 5, 5]; }
+function paperCars() { if (!_paper) _paper = PAPER.map((p, i) => ({ id: 'paper-' + p.key, name: p.name, img: drawRacerTop(i, p.col), color: p.col[0], cols: p.col, variant: i, paper: true })); return _paper; }
+
+/* 사진 차 → 3D 종이차. 사진은 «위에서»(앞코가 위) 또는 «옆에서»(앞코가 오른쪽)로 돌려 둔 것을 받는다. */
+const CAR_LEN = 4.3;
+function orientCanvas(src, rot, flip) { // rot = 시계 방향 90° 몇 번 · flip = 좌우 뒤집기
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, odd = rot % 2 === 1;
+  const c = document.createElement('canvas'); c.width = odd ? h : w; c.height = odd ? w : h; const g = c.getContext('2d', { willReadFrequently: true });
+  g.translate(c.width / 2, c.height / 2); if (flip) g.scale(-1, 1); g.rotate(rot * Math.PI / 2); g.drawImage(src, -w / 2, -h / 2);
+  return c;
+}
+function largestBlob(m, W) { // 가장 큰 덩어리만(한 번 훑기)
+  const lab = new Int32Array(m.length), q = new Int32Array(m.length); let best = 0, bestN = 0, id = 0;
+  for (let i = 0; i < m.length; i++) {
+    if (!m[i] || lab[i]) continue;
+    id++; let h = 0, t = 0; q[t++] = i; lab[i] = id;
+    while (h < t) {
+      const j = q[h++], x = j % W;
+      if (x > 0 && m[j - 1] && !lab[j - 1]) { lab[j - 1] = id; q[t++] = j - 1; }
+      if (x < W - 1 && m[j + 1] && !lab[j + 1]) { lab[j + 1] = id; q[t++] = j + 1; }
+      if (j >= W && m[j - W] && !lab[j - W]) { lab[j - W] = id; q[t++] = j - W; }
+      if (j + W < m.length && m[j + W] && !lab[j + W]) { lab[j + W] = id; q[t++] = j + W; }
+    }
+    if (t > bestN) { bestN = t; best = id; }
+  }
+  for (let i = 0; i < m.length; i++) m[i] = lab[i] === best ? 1 : 0;
+  return m;
+}
+function smallMask(src, maxS) { // 작은 판(둘레 1칸 비움)에 차 모양 0/1
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, s = maxS / Math.max(w, h);
+  const W = Math.max(4, Math.round(w * s)) + 2, H = Math.max(4, Math.round(h * s)) + 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, 1, 1, W - 2, H - 2);
+  const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+  return { m: largestBlob(m, W), W, H, sx: (W - 2) / w, sy: (H - 2) / h };
+}
+function traceOutline(m, W, H) { // 바깥 둘레 한 바퀴(무어 이웃 따라가기)
+  let sx = -1, sy = 0;
+  for (let i = 0; i < m.length; i++) if (m[i]) { sx = i % W; sy = (i / W) | 0; break; }
+  if (sx < 0) return [];
+  const D = [[-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1]];
+  const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] === 1;
+  const pts = [[sx, sy]]; let cx = sx, cy = sy, b = 0;
+  for (let it = 0, max = W * H * 4; it < max; it++) {
+    let f = -1; for (let k = 1; k <= 8; k++) { const d = (b + k) % 8; if (at(cx + D[d][0], cy + D[d][1])) { f = d; break; } }
+    if (f < 0) break;
+    const pd = D[(f + 7) % 8], px = cx + pd[0], py = cy + pd[1];
+    cx += D[f][0]; cy += D[f][1];
+    b = D.findIndex(v => v[0] === px - cx && v[1] === py - cy);
+    if (cx === sx && cy === sy) break;
+    pts.push([cx, cy]);
+  }
+  return pts;
+}
+function smoothClosed(a, r, passes) {
+  for (let k = 0; k < passes; k++) {
+    const n = a.length, o = [];
+    for (let i = 0; i < n; i++) { let x = 0, y = 0; for (let j = -r; j <= r; j++) { const q = a[(i + j + n) % n]; x += q[0]; y += q[1]; } o.push([x / (2 * r + 1), y / (2 * r + 1)]); }
+    a = o;
+  }
+  return a;
+}
+function simplifyDP(pts, eps) {
+  if (pts.length < 4) return pts.slice();
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const st = [[0, pts.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(), [ax, ay] = pts[a], dx = pts[b][0] - ax, dy = pts[b][1] - ay, L = Math.hypot(dx, dy) || 1; let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L; if (d > md) { md = d; mi = i; } }
+    if (md > eps) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+function carShape(cv) { // 차 둘레(사진 칸 좌표) + 작은 판 — 못 찾으면 네모
+  const w = cv.width, h = cv.height, S = smallMask(cv, 112), { m, W, H, sx, sy } = S;
+  let cnt = 0; for (let i = 0; i < m.length; i++) cnt += m[i];
+  S.inside = (u, v) => { const x = Math.floor(u * sx) + 1, y = Math.floor(v * sy) + 1; return x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] === 1; };
+  S.poly = [[0, 0], [w, 0], [w, h], [0, h]];
+  if (cnt < 12) return S;
+  let pts = traceOutline(m, W, H);
+  if (pts.length < 8) return S;
+  pts = smoothClosed(pts.map(([x, y]) => [x + 0.5, y + 0.5]), 1, 2);
+  let fi = 0, fd = -1; for (let i = 1; i < pts.length; i++) { const d = (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2; if (d > fd) { fd = d; fi = i; } }
+  pts = simplifyDP(pts.slice(0, fi + 1), 0.9).slice(0, -1).concat(simplifyDP(pts.slice(fi).concat([pts[0]]), 0.9).slice(0, -1));
+  let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  if (pts.length >= 3 && Math.abs(area) / 2 >= cnt * 0.55) S.poly = pts.map(([x, y]) => [(x - 1) / sx, (y - 1) / sy]);
+  return S;
+}
+function guessPose(src) { // 처음 값 추정: 위에서/옆에서 · 앞코 쪽(둘 다 계산해 두고 view 만 고름)
+  const { m, W, H } = smallMask(src, 64);
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { view: 'top', rot: 0, flip: false };
+  const side = guessSide(m, W, x0, x1, y0, y1);
+  const tp = guessTop(m, W, x0, x1, y0, y1);
+  return { view: side.wheels ? 'side' : 'top', rot: tp.rot, tilt: tp.tilt, flip: side.flip };
+}
+function guessTop(m, W, x0, x1, y0, y1) { // 위에서: 좌우 대칭 축(3°마다 접어 보기) → 앞코 쪽(먼 끝 + 좁은 끝) · 남은 기울기
+  const P = []; let cx = 0, cy = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m[y * W + x]) { P.push(x, y); cx += x; cy += y; }
+  const n = P.length / 2; if (!n) return { rot: 0, tilt: 0 }; cx /= n; cy /= n;
+  let best = -1, bt = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k * Math.PI / 60, ux = Math.cos(t), uy = Math.sin(t); let hit = 0;
+    for (let i = 0; i < P.length; i += 2) {
+      const dx = P[i] - cx, dy = P[i + 1] - cy, p = dx * ux + dy * uy, mx = Math.round(cx + 2 * p * ux - dx), my = Math.round(cy + 2 * p * uy - dy);
+      if (mx >= x0 && mx <= x1 && my >= y0 && my <= y1 && m[my * W + mx]) hit++;
+    }
+    if (hit > best) { best = hit; bt = t; }
+  }
+  const ux = Math.cos(bt), uy = Math.sin(bt); let pmin = 0, pmax = 0;
+  for (let i = 0; i < P.length; i += 2) { const p = (P[i] - cx) * ux + (P[i + 1] - cy) * uy; if (p < pmin) pmin = p; if (p > pmax) pmax = p; }
+  const span = pmax - pmin, wid = (lo, hi) => { let a = Infinity, b = -Infinity; for (let i = 0; i < P.length; i += 2) { const dx = P[i] - cx, dy = P[i + 1] - cy, p = dx * ux + dy * uy; if (p >= lo && p <= hi) { const q = -dx * uy + dy * ux; if (q < a) a = q; if (q > b) b = q; } } return b > a ? b - a : 0; };
+  const e1 = Math.log(Math.max(0.5, pmax) / Math.max(0.5, -pmin)), e2 = Math.log((wid(pmin, pmin + span * 0.2) + 1) / (wid(pmax - span * 0.2, pmax) + 1));
+  const s = e1 + 0.5 * e2 >= 0 ? 1 : -1, a = Math.atan2(s * ux, -s * uy), k = Math.round(a / (Math.PI / 2));
+  return { rot: ((-k % 4) + 4) % 4, tilt: best / n > 0.7 ? -(a - k * Math.PI / 2) : 0 };
+}
+function guessSide(m, W, x0, x1, y0, y1) { // 옆에서: 바퀴 두 덩이 · 보닛이 낮은 쪽 = 앞
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, topY = x => { for (let y = y0; y <= y1; y++) if (m[y * W + x]) return y; return y1; };
+  const q = Math.max(1, Math.round(bw * 0.25)); let l = 0, r = 0;
+  for (let i = 0; i < q; i++) { l += topY(x0 + i); r += topY(x1 - i); }
+  let wheelRows = 0;
+  if (bw / bh >= 1.4) for (const f of [0.03, 0.06, 0.09]) {
+    const y = Math.round(y1 - f * bh); let runs = 0, prev = 0, mid = 0, lft = 0, rgt = 0;
+    for (let x = x0; x <= x1; x++) { const v = m[y * W + x]; if (v && !prev) runs++; prev = v; if (v && x > x0 + bw * 0.35 && x < x1 - bw * 0.35) mid++; if (v && x < x0 + bw * 0.4) lft++; if (v && x > x1 - bw * 0.4) rgt++; }
+    if (runs >= 2 && lft && rgt && mid < bw * 0.12) wheelRows++; // 앞뒤 끝 쪽에 하나씩 · 가운데는 빔
+  }
+  return { wheels: wheelRows >= 2, flip: l > r };
+}
+function delaunayFlip(pts, tris) { // 둘레 선은 그대로 두고 안쪽의 가는 삼각형만 뒤집어 고르게(최대 3바퀴)
+  const key = (a, b) => (a < b ? a * 65536 + b : b * 65536 + a), E = new Map();
+  const add = (t, ti) => { for (let k = 0; k < 3; k++) { const kk = key(t[k], t[(k + 1) % 3]), l = E.get(kk); if (l) l.push(ti); else E.set(kk, [ti]); } };
+  const del = (t, ti) => { for (let k = 0; k < 3; k++) { const l = E.get(key(t[k], t[(k + 1) % 3])); if (l) { const i = l.indexOf(ti); if (i >= 0) l.splice(i, 1); } } };
+  const orient = (a, b, c) => (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0]);
+  const inCirc = (a, b, c, d) => {
+    const [dx, dy] = pts[d], ax = pts[a][0] - dx, ay = pts[a][1] - dy, bx = pts[b][0] - dx, by = pts[b][1] - dy, cx = pts[c][0] - dx, cy = pts[c][1] - dy;
+    const det = (ax * ax + ay * ay) * (bx * cy - cx * by) - (bx * bx + by * by) * (ax * cy - cx * ay) + (cx * cx + cy * cy) * (ax * by - bx * ay);
+    return orient(a, b, c) > 0 ? det > 1e-9 : det < -1e-9;
+  };
+  tris.forEach(add);
+  for (let pass = 0; pass < 3; pass++) {
+    let flips = 0;
+    for (const [kk, l] of E) {
+      if (l.length !== 2) continue;
+      const t1 = l[0], t2 = l[1], A = tris[t1], B = tris[t2], a = Math.floor(kk / 65536), b = kk % 65536;
+      const c = A.find(v => v !== a && v !== b), d = B.find(v => v !== a && v !== b);
+      if (c === undefined || d === undefined || !inCirc(a, b, c, d) || orient(c, d, a) * orient(c, d, b) >= 0) continue; // 볼록 사각형일 때만
+      del(A, t1); del(B, t2); tris[t1] = [c, d, a]; tris[t2] = [d, c, b]; add(tris[t1], t1); add(tris[t2], t2); flips++;
+    }
+    if (!flips) break;
+  }
+  return tris;
+}
+function mainColors(data, n) { // 사진의 주색 둘(16단계로 묶어 세기 — 한 번 훑기)
+  const cnt = new Map();
+  for (let i = 0; i < n; i += 2) { const k = i * 4; if (data[k + 3] < 200) continue; const key = (data[k] >> 4) << 8 | (data[k + 1] >> 4) << 4 | (data[k + 2] >> 4); cnt.set(key, (cnt.get(key) || 0) + 1); }
+  const keys = [...cnt.keys()].sort((a, b) => cnt.get(b) - cnt.get(a)), rgb = key => [((key >> 8) << 4) + 8, (((key >> 4) & 15) << 4) + 8, ((key & 15) << 4) + 8];
+  const sat = q => (Math.max(...q) - Math.min(...q)) / Math.max(1, Math.max(...q));
+  const c1 = keys.length ? rgb(keys.find(k => sat(rgb(k)) > 0.35) ?? keys[0]) : [200, 80, 80]; // 흰 · 회색보다 쨍한 주색 먼저
+  let c2 = null; for (const k of keys.slice(1, 60)) { const q = rgb(k); if (Math.hypot(q[0] - c1[0], q[1] - c1[1], q[2] - c1[2]) > 90) { c2 = q; break; } }
+  if (!c2) c2 = c1.map(v => Math.min(255, v * 0.55 + 110));
+  return [c1, c2].map(q => new THREE.Color().setRGB(q[0] / 255, q[1] / 255, q[2] / 255, THREE.SRGBColorSpace));
+}
+function buildPhotoCar(cv, view) {
+  const w = cv.width, h = cv.height, data = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, shp = carShape(cv), poly = shp.poly, n = poly.length;
+  let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [u, v] of poly) { u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const cu = (u0 + u1) / 2, cvv = (v0 + v1) / 2, bw = u1 - u0, bh = v1 - v0;
+  let ar = 0, ag = 0, ab = 0, an = 0; for (let i = 0; i < w * h; i += 2) if (data[i * 4 + 3] > 200) { ar += data[i * 4]; ag += data[i * 4 + 1]; ab += data[i * 4 + 2]; an++; }
+  const avg = an ? [ar / an, ag / an, ab / an] : [200, 200, 200];
+  const sample = (u, v) => { // 테두리 바로 안쪽 색
+    let r = 0, gg = 0, b = 0, k = 0;
+    for (let y = Math.round(v) - 3; y <= Math.round(v) + 3; y++) for (let x = Math.round(u) - 3; x <= Math.round(u) + 3; x++) { if (x < 0 || y < 0 || x >= w || y >= h) continue; const i = (y * w + x) * 4; if (data[i + 3] > 200) { r += data[i]; gg += data[i + 1]; b += data[i + 2]; k++; } }
+    const q = k ? [r / k, gg / k, b / k] : avg; return new THREE.Color().setRGB(q[0] / 255, q[1] / 255, q[2] / 255, THREE.SRGBColorSpace);
+  };
+  const cols = poly.map(([u, v]) => { const dx = cu - u, dy = cvv - v, l = Math.hypot(dx, dy) || 1; return sample(u + dx / l * 4, v + dy / l * 4); });
+  // 윗면 그림: 가장자리 바깥으로 색을 번지게(둘레가 조금 어긋나도 흰 틈이 안 보이게)
+  const tc = document.createElement('canvas'); tc.width = w; tc.height = h; const tg = tc.getContext('2d');
+  tg.drawImage(cv, 0, 0); tg.globalCompositeOperation = 'destination-over';
+  for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [4, 4], [-4, -4], [4, -4], [-4, 4], [8, 0], [-8, 0], [0, 8], [0, -8]]) tg.drawImage(cv, dx, dy);
+  tg.fillStyle = `rgb(${avg.map(Math.round).join(',')})`; tg.fillRect(0, 0, w, h); tg.globalCompositeOperation = 'source-over';
+  const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = G.aniso || 1;
+  const rp = [], ruv = [], wall = TriBuf(), put = q => { rp.push(q[0], q[1], q[2]); ruv.push(q[3] / w, 1 - q[4] / h); };
+  const P2 = poly.map(([u, v]) => new THREE.Vector2(u, v)), under = new THREE.Color().setRGB(avg[0] / 255, avg[1] / 255, avg[2] / 255, THREE.SRGBColorSpace).multiplyScalar(0.55);
+  let len, wid, hgt;
+  if (view !== 'side') {
+    // 위에서 본 사진: 테두리(얇은 날개)는 낮게, 테두리에서 멀수록(몸통) 높게 → 가운데 등줄기가 솟은 접힌 지붕. 앞코는 낮게, 뒤는 높게
+    let s = CAR_LEN / bh; if (bw * s > 3.2) s = 3.2 / bw;
+    len = bh * s; wid = bw * s; const Hm = clamp(len * 0.28, 0.8, 1.25), eH = 0.1;
+    const segD = (u, v) => { let best = 1e9; for (let i = 0; i < n; i++) { const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % n], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, t = clamp(((u - ax) * dx + (v - ay) * dy) / l2, 0, 1), d = Math.hypot(u - ax - t * dx, v - ay - t * dy); if (d < best) best = d; } return best; };
+    const gs = Math.max(bw, bh) / 15, inner = [];
+    for (let row = 0, v = v0 + gs / 2; v < v1; v += gs, row++) for (let u = u0 + gs / 2 + (row % 2) * gs / 2; u < u1; u += gs) { if (!shp.inside(u, v)) continue; const d = segD(u, v); if (d > gs * 0.45) inner.push([u, v, d]); }
+    let dmax = 1e-6; for (const q of inner) dmax = Math.max(dmax, q[2]);
+    const hAt = (v, d) => eH + (Hm - eH) * Math.min(1, d / dmax) * (0.58 + 0.42 * clamp((v - v0) / bh, 0, 1));
+    const vtx = poly.map(([u, v]) => [u, v, 0]).concat(inner).map(([u, v, d]) => [(cu - u) * s, hAt(v, d), (cvv - v) * s, u, v]);
+    const roofT = delaunayFlip(vtx.map(q => [q[3], q[4]]), THREE.ShapeUtils.triangulateShape(P2.map(q => q.clone()), inner.map(([u, v]) => [new THREE.Vector2(u, v)])).map(t => t.slice()));
+    for (const t of roofT) for (const k of t) put(vtx[k]);
+    for (let i = 0; i < n; i++) { const a = vtx[i], b = vtx[(i + 1) % n]; wall.quad([a[0], 0.02, a[2]], [b[0], 0.02, b[2]], [b[0], eH, b[2]], [a[0], eH, a[2]], cols[i]); }
+    for (const t of THREE.ShapeUtils.triangulateShape(P2.map(q => q.clone()), [])) wall.tri(...t.map(k => [vtx[k][0], 0.02, vtx[k][2]]), under);
+    // 사진 주색으로 뒤 지느러미 한 쌍 + 가운데 하나(뒤에서 봐도 «접은 차»로 보이게)
+    const [c1, c2] = mainColors(data, w * h), hAtXZ = (x, z) => { const u = cu - x / s, v = cvv - z / s; return shp.inside(u, v) ? hAt(v, segD(u, v)) : eH; };
+    // 꽁무니 판: 등줄기가 높아지는 뒤쪽 자리에, 몸통 가운데(높은 곳) 폭만큼 · 조금 어두운 주색(뒤에서 봐도 몸통이 있는 차)
+    let zt0 = -len * 0.3; for (let z = -len * 0.5; z < 0; z += len * 0.02) if (hAtXZ(0, z) > eH + 0.7 * (Hm - eH)) { zt0 = z; break; }
+    const prof = [], yCut = eH + 0.3 * (Hm - eH);
+    for (let k = 0; k <= 28; k++) { const x = -wid / 2 + wid * k / 28, y = hAtXZ(x, zt0); if (y > yCut) prof.push([x, y]); }
+    const dk = c1.clone().multiplyScalar(0.8), lean = 0.1; let top = Hm;
+    if (prof.length > 2) {
+      for (let k = 0; k < prof.length - 1; k++) { const [xa, ya] = prof[k], [xb, yb] = prof[k + 1]; wall.quad([xa, 0.02, zt0], [xb, 0.02, zt0], [xb, yb + 0.05, zt0 - lean], [xa, ya + 0.05, zt0 - lean], dk); }
+      const xl = prof[0][0], xr = prof[prof.length - 1][0], fx = Math.min(Math.abs(xl), Math.abs(xr)) * 0.62;
+      for (const sx of [1, -1]) { // 지느러미 한 쌍: 꽁무니 판 위에서 같은 각도로 뒤로 누움
+        const x = sx * fx, ha = hAtXZ(x, zt0 + len * 0.22), hb = hAtXZ(x, zt0), tip = [x, hb + 0.55, zt0 - len * 0.16]; top = Math.max(top, tip[1]);
+        wall.plate([x, ha - 0.02, zt0 + len * 0.22], [x, hb + 0.03, zt0 - lean], tip, c2, [sx * 0.08, 0, 0]);
+      }
+    }
+    hgt = top;
+  } else {
+    // 옆에서 본 사진: 옆모습을 세워 두께를 준다(양옆 = 사진, 위 · 앞 · 뒤 = 테두리 색)
+    let s = CAR_LEN / bw; if (bh * s > 2.0) s = 2.0 / bh;
+    len = bw * s; const T = clamp(len * 0.42, 1.3, 1.9); wid = T; hgt = bh * s;
+    const loc = (u, v) => [(u - cu) * s, (v1 - v) * s], tris = THREE.ShapeUtils.triangulateShape(P2.map(q => q.clone()), []);
+    for (const sx of [1, -1]) for (const tr of tris) for (const k of tr) { const [z, y] = loc(poly[k][0], poly[k][1]); put([sx * T / 2, y, z, poly[k][0], poly[k][1]]); }
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, [za, ya] = loc(poly[i][0], poly[i][1]), [zb, yb] = loc(poly[j][0], poly[j][1]); wall.quad([T / 2, ya, za], [T / 2, yb, zb], [-T / 2, yb, zb], [-T / 2, ya, za], cols[i]); }
+  }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(ruv, 2)); rg.computeVertexNormals();
+  const grp = new THREE.Group(); grp.add(new THREE.Mesh(rg, paperMat(tex))); grp.add(new THREE.Mesh(wall.geo(), paperMat()));
+  return { group: grp, len, wid, hgt };
+}
+function carBody(def) { // 차 하나의 3D 몸(종이접기 차 또는 사진 차)
+  if (def.paper) return buildOrigami(def.variant || 0, def.cols || [def.color, '#ffffff', '#ffd23f']);
+  if (def.view === 'top' || def.view === 'side') return buildPhotoCar(orientCanvas(def.imgEl, 0, false), def.view);
+  const p = guessPose(def.imgEl); // 예전 차고 차(방향 기록 없음)
+  return buildPhotoCar(orientCanvas(def.imgEl, p.view === 'side' ? 0 : p.rot, p.view === 'side' && p.flip), p.view);
+}
 
 /* ============================== 3. 오리기 (배경 지우기) ============================== */
 const WL = 0.5; // 밝기 무게를 줄여 그림자를 배경 쪽으로
-const Cut = { src: null, W: 0, H: 0, data: null, Lw: null, A: null, B: null, model: null, rect: null, res: null, car: null, drag: null, pending: 0 };
+const Cut = { pose: null, poseSrc: null, poseRect: null, src: null, W: 0, H: 0, data: null, Lw: null, A: null, B: null, model: null, rect: null, res: null, car: null, drag: null, pending: 0 };
 
 async function openPhoto(file) {
   if (!file) return;
@@ -590,7 +982,7 @@ async function openPhoto(file) {
   Object.assign(Cut, { src: c, W, H, data: g.getImageData(0, 0, W, H).data, model: null, rect: null, res: null, car: null });
   labPrep();
   $('#cut-strength').value = 50;
-  runCut(); cutUI('check');
+  runCut(true); cutUI('check');
 }
 
 function labPrep() {
@@ -605,6 +997,13 @@ function labPrep() {
     Lw[i] = (116 * fy - 16) * WL; A[i] = 500 * (fx - fy); B[i] = 200 * (fy - fz);
   }
   Cut.Lw = Lw; Cut.A = A; Cut.B = B;
+  // 경계 세기(밝기는 제 무게로): 흰 종이 판이 밝은 바닥에 닿은 선을 찾을 때 씀
+  const W = Cut.W, H = Cut.H, Lb = blur3(Lw, W, H), Ab = blur3(A, W, H), Bb = blur3(B, W, H), Gm = new Float32Array(n), k = 1 / WL;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, l1 = (Lb[i + 1] - Lb[i - 1]) * k, l2 = (Lb[i + W] - Lb[i - W]) * k, a1 = Ab[i + 1] - Ab[i - 1], a2 = Ab[i + W] - Ab[i - W], b1 = Bb[i + 1] - Bb[i - 1], b2 = Bb[i + W] - Bb[i - W];
+    Gm[i] = Math.sqrt(l1 * l1 + l2 * l2 + a1 * a1 + a2 * a2 + b1 * b1 + b2 * b2);
+  }
+  Cut.Gm = Gm;
 }
 
 // 테두리 띠에서 배경색 잡기: 두세 색으로 나눠(k-평균) 색마다 중앙값 → 모든 점의 «가장 가까운 배경색까지 거리»
@@ -657,7 +1056,8 @@ function bgModel(x0, y0, x1, y1, key) {
   const kept = new Set(meds.map(m => m.k)), ds = [];
   for (let j = 0; j < ns; j++) if (kept.has(-1) || kept.has(asg[j])) ds.push(dBg[S[j]]);
   ds.sort((a, b) => a - b);
-  return { key, dBg, noise: ds.length ? ds[Math.floor(ds.length * 0.85)] : 8 };
+  const gs = S.map(i => Cut.Gm[i]).sort((a, b) => a - b), gq = gs.length ? gs[Math.floor(gs.length * 0.9)] : 3;
+  return { key, dBg, noise: ds.length ? ds[Math.floor(ds.length * 0.85)] : 8, gq, wallT: Math.max(2.5, gq * 2.5), wall: null };
 }
 
 function morph(m, W, H, r, dil) {
@@ -674,7 +1074,7 @@ function morph(m, W, H, r, dil) {
 }
 function keepLargest(m, W, x0, y0, x1, y1) {
   const n = m.length, lab = new Int32Array(n), q = new Int32Array((x1 - x0) * (y1 - y0));
-  let best = 0, bestId = 0, id = 0;
+  let best = 0, bestId = 0, id = 0; const sizes = [];
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const s = y * W + x; if (!m[s] || lab[s]) continue;
     id++; let qh = 0, qt = 0; q[qt++] = s; lab[s] = id;
@@ -686,10 +1086,30 @@ function keepLargest(m, W, x0, y0, x1, y1) {
       if (iy < y1 - 1 && m[i + W] && !lab[i + W]) { lab[i + W] = id; q[qt++] = i + W; }
     }
     if (qt > best) { best = qt; bestId = id; }
+    sizes.push(qt);
   }
+  let other = 0; for (const s of sizes) if (s !== best && s >= Math.max(30, best * 0.03)) other += s;
+  keepLargest.info = { best, other };
   const out = new Uint8Array(n);
   if (bestId) for (let i = 0; i < n; i++) if (lab[i] === bestId) out[i] = 1;
   return out;
+}
+function mirrorIoU(m, W, x0, y0, x1, y1) { // 긴 축(또는 짧은 축)에 대고 접었을 때 겹치는 정도 — 위에서 찍은 차는 좌우가 같다
+  let n = 0, sx = 0, sy = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (m[y * W + x]) { n++; sx += x; sy += y; }
+  if (!n) return 0;
+  const cx = sx / n, cy = sy / n; let a = 0, b = 0, c = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (m[y * W + x]) { const dx = x - cx, dy = y - cy; a += dx * dx; b += dx * dy; c += dy * dy; }
+  const th = 0.5 * Math.atan2(2 * b, a - c); let bestIoU = 0;
+  for (const t of [th, th + Math.PI / 2]) {
+    const ux = Math.cos(t), uy = Math.sin(t); let inter = 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (!m[y * W + x]) continue; const dx = x - cx, dy = y - cy, p = dx * ux + dy * uy, mx = Math.round(cx + 2 * p * ux - dx), my = Math.round(cy + 2 * p * uy - dy);
+      if (mx >= x0 && mx < x1 && my >= y0 && my < y1 && m[my * W + mx]) inter++;
+    }
+    bestIoU = Math.max(bestIoU, inter / (2 * n - inter));
+  }
+  return bestIoU;
 }
 function fillHoles(m, W, x0, y0, x1, y1) {
   const seen = new Uint8Array(m.length), q = new Int32Array((x1 - x0) * (y1 - y0)); let qh = 0, qt = 0;
@@ -709,7 +1129,27 @@ function blur3(a, W, H) {
   return o;
 }
 
-function segment(strength, rect) {
+function keepAnchored(m, W, x0, y0, x1, y1, anchor) { // 첫 판에서 찾은 차와 가장 많이 겹치는 덩어리(바닥 무늬 칸을 차로 잘못 고르지 않게)
+  const n = m.length, lab = new Int32Array(n), q = new Int32Array((x1 - x0) * (y1 - y0)); let id = 0, bestId = 0, bestOv = -1, best = 0; const sizes = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const s = y * W + x; if (!m[s] || lab[s]) continue;
+    id++; let qh = 0, qt = 0, ov = 0; q[qt++] = s; lab[s] = id;
+    while (qh < qt) {
+      const i = q[qh++], ix = i % W, iy = (i / W) | 0; if (anchor[i]) ov++;
+      if (ix > x0 && m[i - 1] && !lab[i - 1]) { lab[i - 1] = id; q[qt++] = i - 1; }
+      if (ix < x1 - 1 && m[i + 1] && !lab[i + 1]) { lab[i + 1] = id; q[qt++] = i + 1; }
+      if (iy > y0 && m[i - W] && !lab[i - W]) { lab[i - W] = id; q[qt++] = i - W; }
+      if (iy < y1 - 1 && m[i + W] && !lab[i + W]) { lab[i + W] = id; q[qt++] = i + W; }
+    }
+    sizes.push(qt); if (ov > bestOv) { bestOv = ov; bestId = id; best = qt; }
+  }
+  let other = 0; for (const s of sizes) if (s !== best && s >= Math.max(30, best * 0.03)) other += s;
+  keepLargest.info = { best, other };
+  const out = new Uint8Array(n);
+  if (bestId) for (let i = 0; i < n; i++) if (lab[i] === bestId) out[i] = 1;
+  return out;
+}
+function segment(strength, rect, walls = false, anchor = null) {
   const W = Cut.W, H = Cut.H, n = W * H;
   const x0 = rect ? clamp(Math.round(rect.x), 0, W - 2) : 0, y0 = rect ? clamp(Math.round(rect.y), 0, H - 2) : 0;
   const x1 = rect ? clamp(Math.round(rect.x + rect.w), x0 + 2, W) : W, y1 = rect ? clamp(Math.round(rect.y + rect.h), y0 + 2, H) : H;
@@ -719,26 +1159,47 @@ function segment(strength, rect) {
   const T = clamp(noise * 1.5 + 8, 10, 42) * (0.5 + (strength / 100) * 1.4), T2 = T * 1.6, TN = T * 0.22;
   const bg = new Uint8Array(n).fill(1);
   for (let y = y0; y < y1; y++) bg.fill(0, y * W + x0, y * W + x1);
+  let wall = null; // 경계선 지키기: 뚜렷한 선은 바닥과 거의 같은 색일 때만 넘음(흰 판이 밝은 바닥에 닿은 곳)
+  if (walls) {
+    if (!Cut.model.wall) { const wm = new Uint8Array(n), Gm = Cut.Gm, wt = Cut.model.wallT; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * W + x; if (Gm[i] > wt) wm[i] = 1; } Cut.model.wall = morph(wm, W, H, 1, true); }
+    wall = Cut.model.wall;
+  }
   const q = new Int32Array(rArea); let qh = 0, qt = 0;
-  const seed = i => { if (!bg[i] && dBg[i] < T) { bg[i] = 1; q[qt++] = i; } };
+  const fr = []; // 선에 막힌 자리
+  const seed = i => { if (bg[i] || dBg[i] >= T) return; if (wall && wall[i]) { fr.push(i); return; } bg[i] = 1; q[qt++] = i; };
   for (let x = x0; x < x1; x++) { seed(y0 * W + x); seed((y1 - 1) * W + x); }
   for (let y = y0; y < y1; y++) { seed(y * W + x0); seed(y * W + x1 - 1); }
   const tryN = (i, j) => {
     if (bg[j]) return; const d = dBg[j];
+    if (wall && wall[j]) { fr.push(j); return; }
     if (d < T || (d < T2 && Math.hypot(Lw[i] - Lw[j], A[i] - A[j], B[i] - B[j]) < TN)) { bg[j] = 1; q[qt++] = j; }
   };
   while (qh < qt) {
     const i = q[qh++], x = i % W, y = (i / W) | 0;
     if (x > x0) tryN(i, i - 1); if (x < x1 - 1) tryN(i, i + 1); if (y > y0) tryN(i, i - W); if (y < y1 - 1) tryN(i, i + W);
   }
+  if (wall) { // 바닥 쪽 선 테두리(바닥색에 가까운 것)만 3칸까지 바닥으로 — 차 안쪽 선은 그대로
+    let cur = fr;
+    for (let dep = 0; dep < 3 && cur.length; dep++) {
+      const nx = [];
+      for (const j of cur) {
+        if (bg[j] || !wall[j] || dBg[j] >= T) continue; bg[j] = 1;
+        const x = j % W, y = (j / W) | 0; if (x > x0) nx.push(j - 1); if (x < x1 - 1) nx.push(j + 1); if (y > y0) nx.push(j - W); if (y < y1 - 1) nx.push(j + W);
+      }
+      cur = nx;
+    }
+  }
   let m = new Uint8Array(n);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * W + x; m[i] = bg[i] ? 0 : 1; }
-  m = keepLargest(m, W, x0, y0, x1, y1); fillHoles(m, W, x0, y0, x1, y1);
+  const pick = (mm, inf) => (anchor ? keepAnchored(mm, W, x0, y0, x1, y1, anchor) : keepLargest(mm, W, x0, y0, x1, y1));
+  m = pick(m); fillHoles(m, W, x0, y0, x1, y1);
+  let split = keepLargest.info.other / Math.max(1, keepLargest.info.best); // 떨어져 버려진 큰 조각(차가 쪼개졌나)
   const r = Math.max(1, Math.round(Math.min(x1 - x0, y1 - y0) / 220));
   m = morph(morph(m, W, H, r, false), W, H, r, true);  // 열기
   m = morph(morph(m, W, H, r, true), W, H, r, false);  // 닫기
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < x0 || x >= x1 || y < y0 || y >= y1) m[y * W + x] = 0;
-  m = keepLargest(m, W, x0, y0, x1, y1); fillHoles(m, W, x0, y0, x1, y1);
+  m = pick(m); fillHoles(m, W, x0, y0, x1, y1);
+  split = Math.max(split, keepLargest.info.other / Math.max(1, keepLargest.info.best));
   let area = 0, bx0 = W, by0 = H, bx1 = -1, by1 = -1;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (m[y * W + x]) { area++; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
   if (!area) return { area: 0, ratio: 0, canvas: null };
@@ -746,7 +1207,7 @@ function segment(strength, rect) {
   a = blur3(blur3(a, W, H), W, H); // 가장자리 1~2px 부드럽게
   const pad = Math.max(6, Math.round(Math.max(bx1 - bx0, by1 - by0) * 0.05));
   const cx0 = Math.max(0, bx0 - pad), cy0 = Math.max(0, by0 - pad), cx1 = Math.min(W, bx1 + 1 + pad), cy1 = Math.min(H, by1 + 1 + pad);
-  return { area, ratio: area / rArea, canvas: cropRGBA(cx0, cy0, cx1, cy1, i => a[i]) };
+  return { area, ratio: area / rArea, split, iou: mirrorIoU(m, W, x0, y0, x1, y1), walls, mask: m, canvas: cropRGBA(cx0, cy0, cx1, cy1, i => a[i]) };
 }
 function cropRGBA(cx0, cy0, cx1, cy1, alphaAt) {
   const W = Cut.W, cw = cx1 - cx0, ch = cy1 - cy0, out = document.createElement('canvas'); out.width = cw; out.height = ch;
@@ -765,10 +1226,20 @@ function rectAsIs(r) { // 네모 안에서도 못 찾으면 네모 그대로(모
   });
   return { area: (x1 - x0) * (y1 - y0), ratio: 1, canvas, asIs: true };
 }
-function runCut() {
+const cutScore = r => (r && r.area ? (r.iou || 0) - Math.min(1, r.split || 0) * 0.6 : -9);
+function runCut(auto = false) {
   const strength = +$('#cut-strength').value, r = Cut.rect;
-  let res = segment(strength, r);
+  if (auto) Cut.walls = false;
+  let res = segment(strength, r, !!Cut.walls, Cut.walls ? Cut.anchor : null);
+  if (!Cut.walls) Cut.anchor = res.mask;
+  // 차가 잘린 것 같으면(떨어진 큰 조각 · 좌우 짝짝이) 한 번만: «배경 지우기 세기» 한 칸 약하게 + 경계선 지키기
+  if (auto && res.area && (res.split > 0.12 || res.iou < 0.7)) {
+    const s2 = Math.max(0, strength - 20), r2 = segment(s2, r, true, res.mask);
+    if (r2.area && r2.ratio < 0.9 && cutScore(r2) > cutScore(res) + 0.03) { res = r2; Cut.walls = true; $('#cut-strength').value = s2; }
+  }
+  Cut.segInfo = { iou: +(res.iou || 0).toFixed(3), split: +(res.split || 0).toFixed(3), walls: !!res.walls, strength: +$('#cut-strength').value, gq: Cut.model && +Cut.model.gq.toFixed(2) };
   if (r && (!res.area || res.ratio < 0.03 || res.ratio > 0.97)) res = rectAsIs(r);
+  if (res.area && (!Cut.pose || Cut.poseSrc !== Cut.src || Cut.poseRect !== Cut.rect)) { Cut.pose = guessPose(res.canvas); Cut.poseSrc = Cut.src; Cut.poseRect = Cut.rect; }
   Cut.res = res; drawCutPreview(); cutWarn();
 }
 function fitTo(cv, w, h) {
@@ -778,10 +1249,27 @@ function fitTo(cv, w, h) {
 }
 function drawCutPreview() {
   const cv = $('#cut-canvas'), res = Cut.res;
-  if (!res || !res.canvas) { cv.width = 2; cv.height = 2; cv.getContext('2d').clearRect(0, 0, 2, 2); return; }
-  cv.width = res.canvas.width; cv.height = res.canvas.height;
-  const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(res.canvas, 0, 0);
+  if (!res || !res.canvas) { cv.width = 2; cv.height = 2; cv.getContext('2d').clearRect(0, 0, 2, 2); Cut.stat = null; paintStats(null); return; }
+  const P = Cut.pose || { view: 'top', rot: 0, flip: false }, side = P.view === 'side', o = poseCanvas(res.canvas, P);
+  Cut.stat = carStats(o, P.view); paintStats(Cut.stat); $('#stat-box').hidden = false;
+  const mg = Math.round(Math.max(o.width, o.height) * 0.17);
+  cv.width = o.width + (side ? mg : 0); cv.height = o.height + (side ? 0 : mg);
+  const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(o, 0, side ? 0 : mg);
+  g.fillStyle = '#ff5a5f'; g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, mg * 0.06); g.lineJoin = 'round';
+  const a = mg * 0.36, fs = Math.round(mg * 0.42); g.font = `900 ${fs}px sans-serif`; g.textBaseline = 'middle';
+  if (side) { const cx = o.width + mg * 0.5, cy = o.height / 2; g.beginPath(); g.moveTo(cx + a, cy); g.lineTo(cx - a * 0.6, cy - a); g.lineTo(cx - a * 0.6, cy + a); g.closePath(); g.stroke(); g.fill(); g.textAlign = 'center'; g.strokeText('앞', cx, cy - a - fs * 0.6); g.fillText('앞', cx, cy - a - fs * 0.6); }
+  else { const cx = o.width / 2, cy = mg * 0.5; g.beginPath(); g.moveTo(cx, cy - a); g.lineTo(cx - a, cy + a * 0.6); g.lineTo(cx + a, cy + a * 0.6); g.closePath(); g.stroke(); g.fill(); g.textAlign = 'left'; g.strokeText('앞', cx + a * 1.3, cy); g.fillText('앞', cx + a * 1.3, cy); }
+  $('#pose-label').textContent = side ? '앞 ▶' : '앞 ▲';
+  $$('.vw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === P.view)));
   fitTo(cv, cv.width, cv.height);
+}
+function poseCanvas(cv, P) { return P.view === 'side' ? orientCanvas(cv, 0, P.flip) : fineRotate(orientCanvas(cv, P.rot, false), P.tilt || 0); }
+function fineRotate(src, t) { // 남은 기울기만큼 돌려 차를 똑바로(좌우 대칭이 3D 에서도 맞게)
+  if (Math.abs(t) < 0.01) return src;
+  const w = src.width, h = src.height, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t)), out = document.createElement('canvas');
+  out.width = Math.ceil(w * c + h * s); out.height = Math.ceil(w * s + h * c);
+  const g = out.getContext('2d', { willReadFrequently: true }); g.translate(out.width / 2, out.height / 2); g.rotate(t); g.drawImage(src, -w / 2, -h / 2);
+  return out;
 }
 function cutWarn() {
   const res = Cut.res, box = $('#cut-warn');
@@ -799,6 +1287,7 @@ function cutUI(state) {
   $('#cut-controls').hidden = state !== 'check';
   $('#cut-rect-help').hidden = state !== 'rect';
   $('#name-box').hidden = state !== 'name';
+  $('#stat-box').hidden = !(state === 'check' || state === 'name') || !Cut.stat;
   $('#cut-canvas').hidden = state === 'rect';
   $('#rect-canvas').hidden = state !== 'rect';
   if (state !== 'check') $('#cut-warn').hidden = true; else cutWarn();
@@ -840,7 +1329,7 @@ async function openCam() {
   const t0 = nowMs(); while (!v.videoWidth && nowMs() - t0 < 6000) await new Promise(r => setTimeout(r, 60));
   if (!v.videoWidth) throw new Error('카메라 그림이 안 옴');
   const cv = $('#cam-draw'); cv.width = v.videoWidth; cv.height = v.videoHeight;
-  $('#cam-box').style.setProperty('--ar', (v.videoWidth / v.videoHeight).toFixed(4));
+  $('#cam-box').style.setProperty('--ar', (v.videoWidth / v.videoHeight).toFixed(4)); $('#s-race').style.setProperty('--ar', (v.videoWidth / v.videoHeight).toFixed(4));
   Cam.on = true;
 }
 function closeCam() { if (Cam.stream) Cam.stream.getTracks().forEach(t => t.stop()); Cam.stream = null; Cam.on = false; try { Cam.video.srcObject = null; } catch (e) { /* 무시 */ } }
@@ -1021,7 +1510,7 @@ function onPoseFrame(list, t) {
   assignPersons(list);
   for (const p of G.players) {
     const q = p.person; if (!q) continue;
-    p.seenT = t;
+    p.seenT = t; p.lastMx = q.mx;
     const ev = gestureFrame(p, q, t);
     if (G.state === 'ready') { calibStep(p, q, t); if (p.cal.done) for (const e of ev) practiceMark(p, e); continue; }
     steerFromPose(p, q);
@@ -1037,6 +1526,10 @@ function drawCam() {
   const lw = Math.max(3, W / 110);
   G.players.forEach((p, i) => {
     const q = p.person, col = G.players.length > 1 ? (i ? '#3a86ff' : '#ff5a5f') : '#ffd23f';
+    if (p.cal.done && G.state !== 'ready' && G.players.length === 1) { // 저장한 가운데를 나눠: 화면 왼쪽(그림판 오른쪽) 파랑 · 화면 오른쪽 분홍
+      const bx = p.cal.baseX * W; g.fillStyle = 'rgba(255,110,170,.36)'; g.fillRect(0, 0, bx, H); g.fillStyle = 'rgba(80,160,255,.38)'; g.fillRect(bx, 0, W - bx, H);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(bx - Math.max(1.5, W / 320), 0, Math.max(3, W / 160), H);
+    }
     if (q) {
       const lm = q.lm; g.lineWidth = lw; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineCap = 'round';
       for (const [a, b] of lines) if (q.vis(a) && q.vis(b)) { g.beginPath(); g.moveTo(lm[a].x * W, lm[a].y * H); g.lineTo(lm[b].x * W, lm[b].y * H); g.stroke(); }
@@ -1060,6 +1553,7 @@ function drawCam() {
 }
 
 /* ============================== 5. 3D 세상 — «종이 공작 나라» ============================== */
+const LIFT = 2.6; // 길이 책상 위로 떠 있는 높이(받침대 위 공중 트랙)
 const TRACK_W = 16, W2 = TRACK_W / 2, LAT_MAX = W2 - 1.8, LAPS = 2, GRAV = 16;
 /* 트랙 = 거북이 길: 직선 S · 왼쪽 원호 L · 오른쪽 원호 R(각도 · 반지름). 길이가 'a' · 'b' 인 직선 두 개는 길이 꼭 닫히게 저절로 푼다.
    길 꼴은 카트 게임 · 서킷에 흔한 꼴(8자 입체교차 · S자 · 넓은 헤어핀 · 점프 언덕 · 터널 · 나선 오르막)을 섞어 새로 그렸다(어느 한 트랙을 옮기지 않음).
@@ -1136,7 +1630,7 @@ function buildPath(spec, N) {
       if (f.type === 'bridge') { let v = 0; if (Math.abs(x) <= f.half) v = 1; else if (x < 0 && -x < f.half + f.up) v = smoother(1 - (-x - f.half) / f.up); else if (x > 0 && x < f.half + f.down) v = smoother(1 - (x - f.half) / f.down); hb = Math.max(hb, f.H * v); }
       else if (f.type === 'hill' && x >= -f.up && x <= f.down) { solid[i] = 1; hh = Math.max(hh, f.H * 0.5 * (1 + Math.cos(Math.PI * x / (x <= 0 ? f.up : f.down)))); }
     }
-    Hb[i] = hb; H[i] = Math.max(hb, hh);
+    Hb[i] = hb; H[i] = Math.max(hb, hh) + LIFT;
   }
   const Gd = new Float32Array(N + 1), Gr = new Float32Array(N + 1), st = L / N;
   for (let i = 0; i <= N; i++) { const a = (i - 1 + N) % N, b = (i + 1) % N; Gd[i] = (H[b] - H[a]) / (2 * st); Gr[i] = (Hb[b] - Hb[a]) / (2 * st); }
@@ -1186,13 +1680,10 @@ function initGL() {
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   G.renderer = r; G.aniso = Math.min(4, r.capabilities.getMaxAnisotropy());
   const sc = G.scene = new THREE.Scene();
-  sc.background = canvasTex(256, 256, (g, w, h) => { // 하늘색 도화지
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6cbcec'); gr.addColorStop(0.6, '#a8dcf7'); gr.addColorStop(1, '#d9f2fd');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h); fibers(g, w, h, 900, 3, 0.04, 0.12);
-  });
-  sc.fog = new THREE.Fog(0xd5f0fc, 190, 600);
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x9ab87a, 2.4));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(70, 140, 50); sc.add(sun);
+  sc.background = new THREE.Color(0x1c2142); // 저녁 방(천장 쪽은 어둑한 남색)
+  sc.fog = new THREE.Fog(0x252b4d, 260, 900);
+  sc.add(new THREE.HemisphereLight(0xdfe6ff, 0x7a5a48, 2.1));
+  const sun = new THREE.DirectionalLight(0xfff1de, 1.6); sun.position.set(70, 140, 50); sc.add(sun); // 방 천장 불빛(그림자 쪽 · 밝기)
   buildFx();
   G.gl = true; layoutViews(); return true;
 }
@@ -1255,14 +1746,14 @@ function buildTrack() {
   const N = G.N, L = G.L, P = G.P, H = G.H;
   // 길 = 모눈종이 + 크레파스 선
   const tile = L / Math.round(L / 12);
-  const roadTex = canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#fbf6e9'; g.fillRect(0, 0, w, h); fibers(g, w, h, 500, 11, 0.05, 0.2);
-    g.strokeStyle = 'rgba(110,170,220,.45)'; g.lineWidth = 1.5;
-    for (let k = 0; k <= 8; k++) { const p = (k / 8) * w; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
-    g.strokeStyle = 'rgba(110,170,220,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
-    crayon(g, 9, 0, 9, h, '#2f6fd6', 9, 1); crayon(g, w - 9, 0, w - 9, h, '#2f6fd6', 9, 2);
-    crayon(g, w * 0.25, h * 0.1, w * 0.25, h * 0.45, '#ff8a1a', 7, 3); crayon(g, w * 0.75, h * 0.1, w * 0.75, h * 0.45, '#ff8a1a', 7, 4);
-    crayon(g, w * 0.25, h * 0.6, w * 0.25, h * 0.95, '#ff8a1a', 7, 5); crayon(g, w * 0.75, h * 0.6, w * 0.75, h * 0.95, '#ff8a1a', 7, 6);
+  const roadTex = canvasTex(256, 256, (g, w, h) => { // 미래형 길: 남색 판 · 옅은 격자 · 가운데 빛 점선 · 차선 옅은 줄
+    const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#30366a'); gr.addColorStop(0.5, '#3a4180'); gr.addColorStop(1, '#30366a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(140,160,255,.22)'; g.lineWidth = 1.5;
+    for (let k = 1; k < 8; k++) { const p = (k / 8) * w; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, h); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(w, p); g.stroke(); }
+    g.fillStyle = '#8ff3ff'; g.fillRect(w / 2 - 3, h * 0.08, 6, h * 0.34); g.fillRect(w / 2 - 3, h * 0.58, 6, h * 0.34);
+    g.fillStyle = 'rgba(143,243,255,.3)'; g.fillRect(w / 2 - 8, h * 0.06, 16, h * 0.38); g.fillRect(w / 2 - 8, h * 0.56, 16, h * 0.38);
+    g.fillStyle = 'rgba(255,255,255,.16)'; for (const x of [0.25, 0.75]) { g.fillRect(w * x - 2, h * 0.2, 4, h * 0.2); g.fillRect(w * x - 2, h * 0.7, 4, h * 0.2); }
   });
   roadTex.wrapS = THREE.ClampToEdgeWrapping; roadTex.wrapT = THREE.RepeatWrapping; roadTex.anisotropy = G.aniso;
   const pos = new Float32Array((N + 1) * 6), uv = new Float32Array((N + 1) * 4), idx = [];
@@ -1274,25 +1765,32 @@ function buildTrack() {
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); rg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
   addW(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ map: roadTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
 
-  // 연석 = 크레파스 줄무늬(빨강 · 흰). 높은 곳에서는 바깥 면이 아래로 내려와 다리 옆판이 되고, 언덕에서는 땅까지 내려온다.
-  const curbTex = canvasTex(64, 128, (g, w, h) => {
-    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#f04a4f'; g.fillRect(0, 0, w, h / 2);
-    const r = rng(9); for (let i = 0; i < 220; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.35)' : 'rgba(120,0,0,.12)'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
-  });
-  curbTex.wrapT = THREE.RepeatWrapping;
-  const n = Math.round(L / 1.25), cm = new THREE.MeshLambertMaterial({ map: curbTex, side: THREE.DoubleSide, flatShading: true });
-  for (const side of [-1, 1]) {
-    const cp = new Float32Array((n + 1) * 4 * 3), cu = new Float32Array((n + 1) * 4 * 2), ci = [];
+  // 가장자리 = 빛나는 네온(왼쪽 청록 · 오른쪽 분홍) + 길 위로 번지는 빛 + 판 두께(옆 · 밑)
+  const n = Math.round(L / 1.25), TH = 0.7;
+  const strip = (side, prof, mat) => { // prof(y) → [[옆으로 떨어진 거리, 높이], …] 를 길 따라 이어 붙인 띠
+    const m = prof(0).length, cp = new Float32Array((n + 1) * m * 3), cu = new Float32Array((n + 1) * m * 2), ci = [];
     for (let k = 0; k <= n; k++) {
-      const s = (k / n) * L; trackAt(s, _a);
-      const y = _a.y, bottom = G.solid[_a.i] || G.solid[_a.i + 1] ? 0 : Math.max(0, y - 0.9);
-      const prof = [[W2 - 0.05, y + 0.05], [W2 + 0.5, y + 0.3], [W2 + 1.4, y + 0.3], [W2 + 1.4, Math.min(bottom, y)]];
-      for (let j = 0; j < 4; j++) { const off = side * prof[j][0]; cp.set([_a.x + _a.nx * off, prof[j][1], _a.z + _a.nz * off], (k * 4 + j) * 3); cu.set([j / 3, s / 5], (k * 4 + j) * 2); }
+      const s = (k / n) * L; trackAt(s, _a); const pr = prof(_a.y);
+      for (let j = 0; j < m; j++) { const off = side * pr[j][0]; cp.set([_a.x + _a.nx * off, pr[j][1], _a.z + _a.nz * off], (k * m + j) * 3); cu.set([j / (m - 1), s / 6], (k * m + j) * 2); }
     }
-    for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) { const a = k * 4 + j, b = a + 1, c = a + 4, d = a + 5; ci.push(a, b, c, b, d, c); }
-    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('uv', new THREE.BufferAttribute(cu, 2)); cg.setIndex(ci); cg.computeVertexNormals();
-    addW(new THREE.Mesh(cg, cm));
+    for (let k = 0; k < n; k++) for (let j = 0; j < m - 1; j++) { const a = k * m + j, b = a + 1, c = a + m, d = a + m + 1; ci.push(a, b, c, b, d, c); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(cp, 3)); g.setAttribute('uv', new THREE.BufferAttribute(cu, 2)); g.setIndex(ci); g.computeVertexNormals();
+    return addW(new THREE.Mesh(g, mat));
+  };
+  const glowU = canvasTex(64, 4, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const glowV = canvasTex(64, 4, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const addMat = (col, map, op) => new THREE.MeshBasicMaterial({ color: col, map, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const slabMat = new THREE.MeshLambertMaterial({ color: 0x23284d, side: THREE.DoubleSide });
+  G.neon = [];
+  for (const side of [-1, 1]) {
+    const col = side < 0 ? 0x2ff3ff : 0xff4fd8;
+    const rail = strip(side, y => [[W2 - 0.08, y + 0.05], [W2 + 0.02, y + 0.34], [W2 + 0.5, y + 0.34]], new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+    strip(side, y => [[W2 + 0.5, y + 0.34], [W2 + 0.56, y - TH]], slabMat);
+    G.neon.push(strip(side, y => [[W2 - 2.2, y + 0.07], [W2 - 0.06, y + 0.07]], addMat(col, glowU, 0.55)));
+    G.neon.push(strip(side, y => [[W2 + 0.25, y + 0.34], [W2 + 0.25, y + 1.5]], addMat(col, glowV, 0.5)));
+    rail.userData.neon = true;
   }
+  strip(1, y => [[-W2 - 0.56, y - TH], [W2 + 0.56, y - TH]], slabMat);
   // 출발선(종이 바둑판) + 골판지 아치
   const chk = canvasTex(128, 32, (g, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#2a2a2a' : '#fffdf6'; g.fillRect((i * w) / 16, (j * h) / 4, w / 16, h / 4); } });
   chk.magFilter = THREE.NearestFilter;
@@ -1300,17 +1798,23 @@ function buildTrack() {
   const line = new THREE.Mesh(lg, new THREE.MeshLambertMaterial({ map: chk, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   trackAt(0, _a); line.position.set(_a.x, _a.y + 0.06, _a.z); line.rotation.y = Math.atan2(_a.tx, _a.tz); addW(line);
   gateAt(0, '출발 · 결승', '#d7b07c', '#e63946', new THREE.MeshLambertMaterial({ color: 0xc9a273, flatShading: true }));
-  // 다리 기둥 = 색연필(육각 기둥). 아래로 다른 길이 지나가는 자리에는 세우지 않는다
+  // 받침대: 14m 마다 가운데 기둥(아래로 다른 길이 지나가면 양옆으로) + 꼭대기 빛 고리
   const pil = [];
-  for (let s = 4; s < L; s += 9) {
-    trackAt(s, _a); if (_a.y < 1.8 || G.solid[_a.i]) continue;
-    for (const side of [-1, 1]) { const off = side * (W2 + 0.8), x = _a.x + _a.nx * off, z = _a.z + _a.nz * off; if (!nearRoad(x, z, W2 + 2.2, s, 35)) pil.push([x, z, _a.y - 0.9]); }
+  for (let s = 6; s < L; s += 14) {
+    trackAt(s, _a); const hgt = _a.y - TH; if (hgt < 0.6) continue;
+    if (!nearRoad(_a.x, _a.z, W2 + 2.2, s, 35)) { pil.push([_a.x, _a.z, hgt]); continue; }
+    for (const side of [-1, 1]) { const off = side * (W2 + 1.4), x = _a.x + _a.nx * off, z = _a.z + _a.nz * off; if (!nearRoad(x, z, W2 + 1.6, s, 35)) pil.push([x, z, _a.y + 0.2]); }
   }
   if (pil.length) {
-    const pg = new THREE.CylinderGeometry(0.62, 0.62, 1, 6); pg.translate(0, 0.5, 0);
-    const im = new THREE.InstancedMesh(pg, new THREE.MeshLambertMaterial({ flatShading: true }), pil.length), pc = ['#ff5a5f', '#3a86ff', '#3ccf6e', '#ffcf33', '#9b6bff', '#ff8a1a'];
-    pil.forEach(([x, z, h], k) => { im.setMatrixAt(k, _m4.compose(_v.set(x, 0, z), _q.identity(), _sv.set(1, h, 1))); im.setColorAt(k, new THREE.Color(pc[k % pc.length])); });
-    addW(im);
+    const pg = new THREE.CylinderGeometry(0.75, 1.05, 1, 10); pg.translate(0, 0.5, 0);
+    const im = addW(new THREE.InstancedMesh(pg, new THREE.MeshLambertMaterial({ color: 0x8d93b8 }), pil.length));
+    const rg2 = new THREE.CylinderGeometry(1.15, 1.15, 0.28, 14), ring = addW(new THREE.InstancedMesh(rg2, new THREE.MeshBasicMaterial({ color: 0x8ff3ff }), pil.length));
+    const foot = new THREE.CylinderGeometry(2.2, 2.6, 0.5, 14); foot.translate(0, 0.25, 0); const ft = addW(new THREE.InstancedMesh(foot, new THREE.MeshLambertMaterial({ color: 0x5d6390 }), pil.length));
+    pil.forEach(([x, z, h], k) => {
+      im.setMatrixAt(k, _m4.compose(_v.set(x, 0, z), _q.identity(), _sv.set(1, h, 1)));
+      ring.setMatrixAt(k, _m4.compose(_v.set(x, h - 0.5, z), _q.identity(), _sv.set(1, 1, 1)));
+      ft.setMatrixAt(k, _m4.compose(_v.set(x, 0, z), _q.identity(), _sv.set(1, 1, 1)));
+    });
   }
   const tun = G.feats.find(f => f.type === 'tunnel'); if (tun) buildTunnel(tun);
 }
@@ -1343,11 +1847,11 @@ function buildScenery() {
   // 바닥: 책상 = 나무결 색도화지 · 성 = 초록 색도화지
   const ground = desk
     ? canvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#ecd0a2'; g.fillRect(0, 0, w, h); const r = rng(21);
+      g.fillStyle = '#b98a5c'; g.fillRect(0, 0, w, h); const r = rng(21);
       for (let k = 0; k < 24; k++) { const y = r() * h; g.strokeStyle = `rgba(150,95,45,${0.1 + r() * 0.14})`; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.025 + k) * 3); g.stroke(); }
       fibers(g, w, h, 500, 5, 0.05, 0.1);
     })
-    : canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#86cf6c'; g.fillRect(0, 0, w, h); fibers(g, w, h, 500, 5, 0.06, 0.1); });
+    : canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#3f7f86'; g.fillRect(0, 0, w, h); fibers(g, w, h, 700, 5, 0.08, 0.08); }); // 놀이 매트
   ground.wrapS = ground.wrapT = THREE.RepeatWrapping; ground.repeat.set(desk ? 40 : 90, desk ? 40 : 90); ground.anisotropy = G.aniso;
   const gp = new THREE.PlaneGeometry(1400, 1400); gp.rotateX(-Math.PI / 2);
   const gm = addW(new THREE.Mesh(gp, new THREE.MeshLambertMaterial({ map: ground }))); gm.position.set(cx, 0, cz);
@@ -1355,16 +1859,23 @@ function buildScenery() {
   const pencil = (col, len) => mergeColored([{ g: new THREE.CylinderGeometry(0.75, 0.75, len, 6), c: col, m: M(0, len / 2, 0) }, { g: new THREE.ConeGeometry(0.75, 1.8, 6), c: '#f2d4a2', m: M(0, len + 0.9, 0) }, { g: new THREE.ConeGeometry(0.26, 0.62, 6), c: col, m: M(0, len + 1.5, 0) }]);
   const blocksTower = () => { const cs = ['#ff5a5f', '#ffd23f', '#3a86ff', '#3ccf6e', '#9b6bff'], parts = []; let y = 0; for (let i = 0; i < 4; i++) { const s = 2.6 - i * 0.35; parts.push({ g: new THREE.BoxGeometry(s, s, s), c: cs[i % 5], m: M(0, y + s / 2, 0, 0, i * 0.4) }); y += s; } return mergeColored(parts); };
   const cup = () => mergeColored([{ g: new THREE.CylinderGeometry(1.9, 1.4, 3.6, 12), c: '#fffdf6', m: M(0, 1.8, 0) }, { g: new THREE.CylinderGeometry(1.93, 1.8, 0.9, 12), c: '#ff6fae', m: M(0, 2.9, 0) }, { g: new THREE.CylinderGeometry(1.72, 1.6, 0.6, 12), c: '#3ccf6e', m: M(0, 1.2, 0) }]);
+  const books = () => { // 쌓인 큰 책(차보다 훨씬 큼 · 진짜 방 크기)
+    const cs = ['#d6453d', '#2f6fd6', '#f2b134', '#3c9a6a', '#7a4fc9', '#e8e2d6'], parts = []; let y = 0; const nb = 5;
+    for (let i = 0; i < nb; i++) { const w = 17 - i * 0.8, d = 12 - i * 0.4, t = 2.2 + (i % 2) * 0.6, ry = (i % 3 - 1) * 0.12;
+      parts.push({ g: new THREE.BoxGeometry(w, t, d), c: cs[i % cs.length], m: M(0, y + t / 2, 0, 0, ry, 0) }, { g: new THREE.BoxGeometry(w - 0.5, t - 0.5, d + 0.06), c: '#f6f1e4', m: M(0.4, y + t / 2, 0, 0, ry, 0) }); y += t; }
+    return mergeColored(parts);
+  };
+  const mug = () => mergeColored([{ g: new THREE.CylinderGeometry(3, 2.8, 7, 16), c: '#f4efe6', m: M(0, 3.5, 0) }, { g: new THREE.CylinderGeometry(3.04, 3.04, 1.4, 16), c: '#2f6fd6', m: M(0, 4.6, 0) }, { g: new THREE.CylinderGeometry(2.7, 2.7, 0.2, 16), c: '#3b2414', m: M(0, 6.7, 0) }, { g: new THREE.TorusGeometry(1.8, 0.45, 8, 16), c: '#f4efe6', m: M(3.2, 3.7, 0) }]);
   const eraser = () => mergeColored([{ g: new THREE.BoxGeometry(3.4, 1.3, 1.8), c: '#ffb3c7', m: M(0, 0.65, 0) }, { g: new THREE.BoxGeometry(1.8, 1.42, 1.92), c: '#3a86ff', m: M(0.85, 0.66, 0) }]);
   const tree = () => mergeColored([{ g: new THREE.ConeGeometry(2.4, 5.2, 5), c: '#3fb56a', m: M(0, 4.2, 0) }, { g: new THREE.ConeGeometry(1.9, 3.6, 5), c: '#58cf7f', m: M(0, 6.4, 0) }, { g: new THREE.CylinderGeometry(0.35, 0.45, 1.8, 5), c: '#b9824f', m: M(0, 0.9, 0) }]);
   const kinds = desk ? [
     [() => pencil('#3a86ff', 9), 9, 2], [() => pencil('#ff5a5f', 7), 8, 2], [() => pencil('#3ccf6e', 8), 6, 2],
-    [cup, 7, 0], [eraser, 8, 0], [blocksTower, 6, 0],
+    [mug, 6, 2], [eraser, 8, 0], [blocksTower, 5, 0], [books, 9, 9],
     [() => mergeColored([{ g: new THREE.BoxGeometry(5, 0.12, 5), c: '#ffe066', m: M(0, 0.06, 0) }]), 7, 0], // 붙임쪽지
     [() => mergeColored([{ g: new THREE.IcosahedronGeometry(1.7, 0), c: '#fffdf6', m: M(0, 1.4, 0) }]), 8, 0], // 구긴 종이 공
     [() => mergeColored([{ g: new THREE.CylinderGeometry(0.9, 0.9, 14, 6), c: '#ffcf33', m: M(0, 0.9, 0, 0, 0, Math.PI / 2) }, { g: new THREE.ConeGeometry(0.9, 2.2, 6), c: '#f2d4a2', m: M(8.1, 0.9, 0, 0, 0, -Math.PI / 2) }, { g: new THREE.CylinderGeometry(0.92, 0.92, 1.2, 6), c: '#ff9ab8', m: M(-7.4, 0.9, 0, 0, 0, Math.PI / 2) }]), 4, 4], // 누운 큰 연필
   ] : [
-    [blocksTower, 16, 0], [tree, 16, 0], [cup, 5, 0],
+    [blocksTower, 16, 0], [tree, 12, 0], [mug, 4, 2], [books, 6, 9],
     [() => mergeColored([{ g: new THREE.CylinderGeometry(2, 2.2, 6.5, 8), c: '#fffdf6', m: M(0, 3.25, 0) }, { g: new THREE.ConeGeometry(2.7, 3, 8), c: '#ff5a5f', m: M(0, 8, 0) }]), 6, 0], // 작은 성탑
     [() => pencil('#9b6bff', 8), 5, 2],
   ];
@@ -1381,22 +1892,43 @@ function buildScenery() {
   // 고리 가운데 큰 표지물: 책상 = 큰 연필꽂이 · 큰 지우개 / 성 = 나선 가운데 큰 성탑
   const arcs = G.segs.filter(s => s.k === 'A' && s.len > 90).sort((a, b) => b.len - a.len);
   const marks = desk
-    ? [mergeColored([{ g: new THREE.CylinderGeometry(8, 7, 9, 14), c: '#fffdf6', m: M(0, 4.5, 0) }, { g: new THREE.CylinderGeometry(8.05, 7.6, 2, 14), c: '#3a86ff', m: M(0, 7, 0) }, { g: new THREE.CylinderGeometry(1, 1, 16, 6), c: '#ff5a5f', m: M(-2.5, 12, 0, 0, 0, 0.18) }, { g: new THREE.ConeGeometry(1, 2.4, 6), c: '#f2d4a2', m: M(-3.9, 21, 0, 0, 0, 0.18) }, { g: new THREE.CylinderGeometry(1, 1, 18, 6), c: '#3ccf6e', m: M(2.6, 12.5, 1, 0.12, 0, -0.14) }, { g: new THREE.ConeGeometry(1, 2.4, 6), c: '#f2d4a2', m: M(3.9, 22.6, 2.1, 0.12, 0, -0.14) }]),
+    ? [null && mergeColored([{ g: new THREE.CylinderGeometry(8, 7, 9, 14), c: '#fffdf6', m: M(0, 4.5, 0) }, { g: new THREE.CylinderGeometry(8.05, 7.6, 2, 14), c: '#3a86ff', m: M(0, 7, 0) }, { g: new THREE.CylinderGeometry(1, 1, 16, 6), c: '#ff5a5f', m: M(-2.5, 12, 0, 0, 0, 0.18) }, { g: new THREE.ConeGeometry(1, 2.4, 6), c: '#f2d4a2', m: M(-3.9, 21, 0, 0, 0, 0.18) }, { g: new THREE.CylinderGeometry(1, 1, 18, 6), c: '#3ccf6e', m: M(2.6, 12.5, 1, 0.12, 0, -0.14) }, { g: new THREE.ConeGeometry(1, 2.4, 6), c: '#f2d4a2', m: M(3.9, 22.6, 2.1, 0.12, 0, -0.14) }]),
       mergeColored([{ g: new THREE.BoxGeometry(14, 5, 7), c: '#ffb3c7', m: M(0, 2.5, 0) }, { g: new THREE.BoxGeometry(6, 5.2, 7.2), c: '#3a86ff', m: M(4, 2.6, 0) }])]
     : [mergeColored([{ g: new THREE.CylinderGeometry(8.5, 9, 13, 10), c: '#fffdf6', m: M(0, 6.5, 0) }, { g: new THREE.CylinderGeometry(8.6, 8.6, 1.4, 10), c: '#ffd23f', m: M(0, 10.5, 0) }, { g: new THREE.ConeGeometry(10.5, 9, 10), c: '#ff5a5f', m: M(0, 17.5, 0) }, { g: new THREE.CylinderGeometry(0.15, 0.15, 5, 4), c: '#6b4a2b', m: M(0, 24.4, 0) }, { g: new THREE.BoxGeometry(0.1, 1.6, 2.8), c: '#3a86ff', m: M(0, 25.8, 1.4) }]),
       blocksTower()];
-  marks.forEach((geo, k) => { const a = arcs[k]; if (!a) { geo.dispose(); return; } const m = addW(new THREE.Mesh(geo, mat)); m.position.set(a.cx, 0, -a.cy); if (!desk && k === 1) m.scale.setScalar(2.2); });
-  // 먼 종이 언덕 · 종이 구름
-  const hg = new THREE.ConeGeometry(1, 1, 4), hm = addW(new THREE.InstancedMesh(hg, new THREE.MeshLambertMaterial({ flatShading: true }), 12)), hc = desk ? ['#c9a06a', '#b98d58', '#d8b27c', '#a9c98a'] : ['#7fc77a', '#6db4a8', '#93d38a', '#b5d97a'];
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + r() * 0.3, d = ext + 260 + r() * 90, rr = 50 + r() * 40, h = 40 + r() * 50; _q.setFromEuler(_e.set(0, r() * 3, 0)); hm.setMatrixAt(i, _m4.compose(_v.set(cx + Math.cos(a) * d, h / 2 - 2, cz + Math.sin(a) * d), _q, _sv.set(rr, h, rr))); hm.setColorAt(i, new THREE.Color(hc[i % 4])); }
-  const cloud = canvasTex(256, 128, (g, w, h) => {
-    const blobs = [[70, 78, 40], [118, 58, 50], [170, 74, 40], [100, 88, 34], [150, 92, 32]];
-    g.fillStyle = 'rgba(90,140,180,.35)'; for (const [x, y, rr] of blobs) { g.beginPath(); g.arc(x + 5, y + 6, rr, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = '#fffdf8'; for (const [x, y, rr] of blobs) { g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
-    fibers(g, w, h, 120, 8, 0.03, 0);
+  marks.forEach((geo, k) => { const a = arcs[k]; if (!geo) return; if (!a) { geo.dispose(); return; } const m = addW(new THREE.Mesh(geo, mat)); m.position.set(a.cx, 0, -a.cy); if (!desk && k === 1) m.scale.setScalar(2.2); });
+  // 방: 네 벽(저녁 벽지) + 창 두 개(밤 도시 불빛) — 모래 언덕 · 피라미드 · 구름은 없음
+  const D = ext + 150, WH = 230;
+  const wallTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#3d4a72'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 7, h); fibers(g, w, h, 300, 6, 0.05, 0.04); });
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(24, 4);
+  const wmat = new THREE.MeshLambertMaterial({ map: wallTex });
+  const city = canvasTex(512, 256, (g, w, h) => { // 창밖 밤 도시: 남색 하늘 · 별 · 달 · 건물 불빛
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0d1236'); gr.addColorStop(0.7, '#2a2f6b'); gr.addColorStop(1, '#4b3f78'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r2 = rng(5); g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) g.fillRect(r2() * w, r2() * h * 0.55, 1.4, 1.4);
+    g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(w * 0.8, h * 0.2, 16, 0, Math.PI * 2); g.fill();
+    for (let x = 0; x < w;) { const bw2 = 18 + r2() * 40, bh2 = 40 + r2() * 130; g.fillStyle = r2() < 0.5 ? '#141a3c' : '#1b2148'; g.fillRect(x, h - bh2, bw2, bh2);
+      for (let yy = h - bh2 + 6; yy < h - 6; yy += 9) for (let xx = x + 4; xx < x + bw2 - 4; xx += 8) if (r2() < 0.42) { g.fillStyle = r2() < 0.8 ? '#ffd77a' : '#8ff3ff'; g.fillRect(xx, yy, 4, 5); }
+      x += bw2 + 2; }
   });
-  const cmat = new THREE.SpriteMaterial({ map: cloud, fog: false, transparent: true, depthWrite: false });
-  for (let i = 0; i < 9; i++) { const s = addW(new THREE.Sprite(cmat)), a = (i / 9) * Math.PI * 2 + r(), d = ext + 160 + r() * 120; s.position.set(cx + Math.cos(a) * d, 60 + r() * 50, cz + Math.sin(a) * d); const k = 45 + r() * 30; s.scale.set(k, k / 2, 1); }
+  const cmat = new THREE.MeshBasicMaterial({ map: city, fog: false }), frameM = new THREE.MeshLambertMaterial({ color: 0xe9e4da });
+  [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([ax, az], k) => {
+    const wg = new THREE.PlaneGeometry(2 * D, WH), w = addW(new THREE.Mesh(wg, wmat));
+    w.position.set(cx + ax * D, WH / 2 - 1, cz + az * D); w.rotation.y = Math.atan2(-ax, -az);
+    if (k % 2 === 0) { // 창(앞 · 뒤 벽)
+      const win = addW(new THREE.Mesh(new THREE.PlaneGeometry(D * 0.9, 95), cmat)); win.position.set(cx + ax * (D - 0.6), 85, cz + az * (D - 0.6)); win.rotation.y = w.rotation.y;
+      const fw = D * 0.9, parts = [{ g: new THREE.BoxGeometry(fw + 6, 4, 3), y: 37 }, { g: new THREE.BoxGeometry(fw + 6, 4, 3), y: 133 }, { g: new THREE.BoxGeometry(4, 100, 3), x: -fw / 2 - 1, y: 85 }, { g: new THREE.BoxGeometry(4, 100, 3), x: fw / 2 + 1, y: 85 }, { g: new THREE.BoxGeometry(3, 95, 2), y: 85 }, { g: new THREE.BoxGeometry(fw, 3, 2), y: 85 }];
+      const ca = Math.cos(w.rotation.y), sa = Math.sin(w.rotation.y);
+      for (const q of parts) { const f = addW(new THREE.Mesh(q.g, frameM)); f.position.set(cx + ax * (D - 1.5) + (q.x || 0) * ca, q.y, cz + az * (D - 1.5) - (q.x || 0) * sa); f.rotation.y = w.rotation.y; }
+    }
+  });
+  // 스탠드: 가장 큰 고리 가운데(없으면 트랙 옆) — 따뜻한 불빛 + 바닥에 번진 빛
+  const a0 = desk ? arcs[0] : null, lx = a0 ? a0.cx : cx + ext + 30, lz = a0 ? -a0.cy : cz;
+  const lamp = addW(new THREE.Mesh(mergeColored([{ g: new THREE.CylinderGeometry(7, 8, 1.6, 20), c: '#2b2f45', m: M(0, 0.8, 0) }, { g: new THREE.CylinderGeometry(0.7, 0.7, 30, 10), c: '#c9ccd8', m: M(0, 15.5, 0, 0, 0, 0.18) }, { g: new THREE.CylinderGeometry(0.6, 0.6, 16, 10), c: '#c9ccd8', m: M(-4.5, 32, 0, 0, 0, -1.1) }, { g: new THREE.ConeGeometry(6.5, 8, 20, 1, true), c: '#ff6f61', m: M(-11, 30, 0, 0, 0, 0.5) }]), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  lamp.position.set(lx, 0, lz);
+  const bulb = addW(new THREE.Mesh(new THREE.SphereGeometry(2.3, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }))); bulb.position.set(lx - 10, 27.5, lz);
+  const pl = new THREE.PointLight(0xffc27a, 120, 340, 1); pl.position.set(lx - 10, 26, lz); addW(pl);
+  const poolT = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,200,120,.55)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const pool = addW(new THREE.Mesh(new THREE.PlaneGeometry(130, 130).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }))); pool.position.set(lx - 12, 0.08, lz);
 }
 
 /* 놓을 것: ⭐ 별 · 🟧 콘 · ⚡ 발판 + 넘기 · 숙이기 장애물(✏️ 연필 통나무 · 🎨 물감 웅덩이 · 📄 종이 아치 · 🏰 아치 터널) */
@@ -1572,23 +2104,21 @@ function makeTag(name, faceImg, carImg, color) { // 둥근 말풍선 이름표(�
   sp.center.set(0.5, 0); sp.renderOrder = 20; sp.scale.set(4.3, 1.5, 1); return sp;
 }
 function makeRacer(def, idx, player, nHum) {
-  const img = def.imgEl, ar = img.naturalWidth / Math.max(1, img.naturalHeight);
-  const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = G.aniso; tex.needsUpdate = true;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08 })); sp.center.set(0.5, 0.02);
-  let w = 3.8, h = w / ar; if (h > 2.9) { h = 2.9; w = h * ar; } if (h < 1.7) { h = 1.7; w = Math.min(5, h * ar); }
-  sp.scale.set(w, h, 1);
+  const img = def.imgEl, body = carBody(def), mesh = body.group; mesh.rotation.order = 'YXZ';
   const color = player ? (nHum === 2 ? (player.i ? '#3a86ff' : '#ff5a5f') : '#ff5a5f') : (def.color || AI_COLORS[idx % AI_COLORS.length]);
   const name = player ? (def.driver || (player.i === 0 ? (SET.name || '나') : '친구')) : AI_NAMES[(idx + (G.aiSeed || 0)) % AI_NAMES.length];
   const tag = makeTag(name, def.faceEl || null, img, color);
   const shadow = new THREE.Mesh(G.shadowGeo, G.shadowMat); shadow.rotation.order = 'YXZ';
   const sh = player ? new THREE.Mesh(G.shieldGeo, G.shieldMat) : null; if (sh) sh.visible = false;
-  G.scene.add(sp); G.scene.add(shadow); G.scene.add(tag); if (sh) G.scene.add(sh);
+  if (sh) sh.scale.setScalar(Math.max(1, body.len / 4.2));
+  G.scene.add(mesh); G.scene.add(shadow); G.scene.add(tag); if (sh) G.scene.add(sh);
   const R = {
     id: def.id, name, face: def.face || '', carImg: def.img, color, player, isAI: !player, def,
     s: 0, prevS: 0, lat: 0, latTarget: 0, v: 0, finished: false, finishTime: 0, rank: 0,
     hopT: 0, flat: 0, slowT: 0, base: 1, phase: idx * 1.7, decT: 0, prefLat: 0, aiPlan: null, duckT: 0,
     y: 0, vy: 0, air: false, airT: 0, // 높이(다리 · 언덕) — 언덕 꼭대기에서 빠르면 붕 뜬다
-    sprite: sp, tex, tag, shadow, shield: sh, w, h, dot: null,
+    mesh, tag, shadow, shield: sh, len: body.len, wid: body.wid, hgt: body.hgt, dot: null, pLat: null, latV: 0, yawOff: 0, roll: 0,
+    stat: defStats(def), sm: statMul(defStats(def)),
     // 온라인 경주용: 차 하나의 상태를 한 곳에서 꺼냄(이름 · 그림 · 자리 · 속도)
     snapshot() {
       return { id: this.id, name: this.name, face: this.face, carImg: this.carImg, color: this.color, human: !!this.player,
@@ -1601,8 +2131,9 @@ function makeRacer(def, idx, player, nHum) {
 }
 function clearRace() {
   for (const c of G.cars) {
-    G.scene.remove(c.sprite, c.shadow, c.tag); if (c.shield) G.scene.remove(c.shield);
-    c.sprite.material.dispose(); c.tex.dispose(); c.tag.material.map.dispose(); c.tag.material.dispose();
+    G.scene.remove(c.mesh, c.shadow, c.tag); if (c.shield) G.scene.remove(c.shield);
+    c.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    c.tag.material.map.dispose(); c.tag.material.dispose();
   }
   G.cars = []; G.players = [];
 }
@@ -1653,8 +2184,7 @@ async function prepareCamera() {
   try {
     await withTimeout(openCam(), 15000, '카메라가 늦어요');
     $('#ready-msg').textContent = '달리기 인식을 준비하는 중…';
-    await withTimeout(loadPose(), 40000, '인식 준비가 늦어요');
-    await setNumPoses(G.players.length === 2 ? 3 : 2);
+    if (G.fakeLm === undefined) { await withTimeout(loadPose(), 40000, '인식 준비가 늦어요'); await setNumPoses(G.players.length === 2 ? 3 : 2); } // 시험용 가짜 사람이면 인식기 안 받음
     return true;
   } catch (e) {
     console.warn('카메라 준비 실패', e);
@@ -1683,7 +2213,7 @@ function readyUI() {
   const ph = readyPhase(), two = G.players.length === 2, p0 = G.players[0];
   const msgs = {
     none: two ? '두 사람 다 카메라 앞에 서 주세요 📷' : '카메라 앞에 서 주세요 📷',
-    body: '온몸이 보이게 뒤로 가세요 🔙',
+    body: '조금 더 뒤로 가요 🔙 머리 ~ 무릎이 보이게',
     center: (!two && p0.cal.dir > 0) ? '👉 조금 오른쪽으로!' : (!two && p0.cal.dir < 0) ? '👈 조금 왼쪽으로!' : (two ? '둘 다 가만히 서 있어요 ✋' : '가운데 서서 가만히! ✋'),
     practice: '동작을 한 번씩 해 봐요! 💪',
     done: '준비 완료! 🎉',
@@ -1694,6 +2224,7 @@ function readyUI() {
   $('#practice').classList.toggle('on', ph === 'practice' || ph === 'done');
   $$('#practice span').forEach(s => s.classList.toggle('ok', G.players.every(p => p.practice[s.dataset.g])));
   $('#cam-box').className = 'big st-' + (ph === 'none' ? 'none' : ph);
+  $('#cam-guide').classList.toggle('ok', G.players.every(p => p.person && p.person.full));
   if (ph === 'done' && !G.readyDoneT) G.readyDoneT = nowMs();
 }
 function skipReady() {
@@ -1756,7 +2287,7 @@ function useSkill(p, k) {
   if (G.state !== 'race') return;
   if (p.skill[k] < 1) { pmsg(p, '아직 충전 중 ⏳', 600); return; }
   p.skill[k] = 0;
-  if (k === 'boost') { p.boostT = 3; Snd.boost(); pmsg(p, '부스터! 🔥', 900); }
+  if (k === 'boost') { p.boostT = 3 * (0.5 + 0.5 * p.car.sm.b); Snd.boost(); pmsg(p, '부스터! 🔥', 900); }
   else if (k === 'shield') { p.shieldT = 3; Snd.shield(); pmsg(p, '방패! 🛡️', 900); }
   else { p.magnetT = 3; Snd.magnet(); pmsg(p, '자석! 🧲', 900); }
 }
@@ -1777,7 +2308,7 @@ function updateHuman(p, dt, racing) {
   const st = p.dbgSteer != null ? p.dbgSteer : p.steerTarget;
   p.steer += (st - p.steer) * (1 - Math.exp(-dt * 9));
   car.latTarget = clamp(p.home + p.steer * LAT_MAX, -LAT_MAX, LAT_MAX);
-  car.lat += clamp(car.latTarget - car.lat, -16 * dt, 16 * dt);
+  car.lat += clamp(car.latTarget - car.lat, -16 * dt * car.sm.c, 16 * dt * car.sm.c);
   // 점프 · 숙이기 자동 맞춤
   if (p.jumpBuf > 0) { p.jumpBuf -= dt; const a = nextObst(car, ['log', 'puddle'], 30); if (a && a.time <= 0.35) { startHop(car); p.jumpBuf = 0; } else if (p.jumpBuf <= 0) startHop(car); }
   if (p.duckBuf > 0) { p.duckBuf -= dt; const a = nextObst(car, ['arch', 'tunnel'], 30); if (a && a.time <= 0.55) { p.duckT = a.time + 0.45 + (a.o.len || 0) / Math.max(car.v, 3); p.duckBuf = 0; } }
@@ -1788,11 +2319,13 @@ function updateHuman(p, dt, racing) {
   const f = p.dbgSpeed != null ? p.dbgSpeed : 1.35 * (1 - Math.exp(-inp.rate / 1.6));
   p.f = f;
   const effort = clamp((f - 0.5) / 0.6, 0, 1);
-  for (const k of SKILLS) if (p.skill[k] < 1) p.skill[k] = Math.min(1, p.skill[k] + dt / 8 * (k === 'boost' ? 0.7 + 0.6 * effort : 1));
+  for (const k of SKILLS) if (p.skill[k] < 1) p.skill[k] = Math.min(1, p.skill[k] + dt / 8 * (k === 'boost' ? (0.7 + 0.6 * effort) * car.sm.b : 1));
   p.boostT = Math.max(0, p.boostT - dt); p.shieldT = Math.max(0, p.shieldT - dt); p.magnetT = Math.max(0, p.magnetT - dt); p.padT = Math.max(0, p.padT - dt);
   let mul = slopeMul(car); if (p.boostT > 0) mul *= 1.6; if (p.padT > 0) mul *= 1.45; if (car.slowT > 0) mul *= 0.5;
-  let target = f * G.V0 * mul; if (p.assist && target < 0.62 * G.V0) target = 0.62 * G.V0;
-  car.v += (target - car.v) * (1 - Math.exp(-dt * (target > car.v ? 1.9 : 1.3)));
+  let target = f * G.V0 * mul * car.sm.v; if (p.assist && target < 0.62 * G.V0) target = 0.62 * G.V0;
+  p.lost = SET.mode === 'run' && (Cam.on || G.fakeLm !== undefined) && nowMs() - p.seenT > 900;
+  if (p.lost) target = Math.min(target, 0.4 * G.V0); // 몸이 카메라 밖: 멈추지 않고 천천히
+  car.v += (target - car.v) * (1 - Math.exp(-dt * (target > car.v ? 1.9 * car.sm.a : 1.3)));
   car.s += car.v * dt; terrain(car, dt);
   humanItems(p, dt);
 }
@@ -1850,7 +2383,7 @@ function updateAI(c, dt) {
   const gap = humansAvgS() - c.s;
   let rb = clamp(gap * 0.011, -0.3, 0.2); // 고무줄: 뒤에 있으면 빨라지고 앞에 있으면 느려짐
   if (G.players.every(p => p.car.finished)) rb = 0.1;
-  let target = c.base * G.V0 * (1 + rb + 0.045 * Math.sin(G.raceTime * 0.55 + c.phase));
+  let target = c.base * G.V0 * c.sm.v * (1 + rb + 0.045 * Math.sin(G.raceTime * 0.55 + c.phase));
   target *= slopeMul(c); if (c.slowT > 0) target *= 0.5;
   c.v += (target - c.v) * (1 - Math.exp(-dt * 0.9));
   c.s += c.v * dt; terrain(c, dt);
@@ -1906,30 +2439,37 @@ function step(dt) {
 }
 function placeCars(dt) {
   for (const c of G.cars) {
-    trackAt(c.s, _a);
+    trackAt(c.s, _a); trackAt(c.s + 3, _d);
     const x = _a.x + _a.nx * c.lat, z = _a.z + _a.nz * c.lat, sp = clamp(c.v / G.V0, 0, 1.4);
-    const bounce = c.v > 0.5 && !c.air ? Math.abs(Math.sin(G.time * (7 + c.v * 0.25) + c.phase)) * 0.22 * sp : 0, base = c.y, gy = _a.y, lift = Math.max(0, base - gy);
-    const hop = c.hopT > 0 ? Math.sin(Math.PI * (1 - c.hopT / 0.8)) * 2.4 : 0;
-    const fh = 1 - 0.6 * c.flat;
-    c.sprite.scale.set(c.w * (1 + 0.15 * c.flat), c.h * fh, 1);
-    c.sprite.position.set(x, base + 0.05 + bounce + hop, z);
-    c.sprite.material.rotation = Math.sin(G.time * 9 + c.phase) * 0.035 * sp + (c.hopT > 0 ? Math.sin(Math.PI * (1 - c.hopT / 0.8)) * 0.15 : 0) + (c.air ? clamp(c.vy * 0.03, -0.25, 0.25) : 0);
-    c.shadow.position.set(x, gy + 0.09, z); c.shadow.rotation.set(-Math.atan(_a.g), Math.atan2(_a.tx, _a.tz), 0);
-    const ss = 1 / (1 + (hop + lift) * 0.35); c.shadow.scale.set(c.w * 0.6 * ss, 1, 1.25 * ss);
-    c.tag.position.set(x, base + 0.05 + bounce + hop + c.h * fh + 0.35, z);
-    if (c.shield) { const on = c.player.shieldT > 0; c.shield.visible = on; if (on) { c.shield.position.set(x, base + 0.05 + hop + c.h * fh * 0.5, z); c.shield.rotation.y += dt * 1.5; } }
-    const p = c.player;
-    if (p && p.boostT > 0 && dt > 0) for (let k = 0; k < 3; k++) emit(x - _a.tx * 1.6 + (Math.random() - 0.5) * 1.4, base + 0.5 + Math.random() * 0.8 + hop, z - _a.tz * 1.6 + (Math.random() - 0.5) * 1.4, -_a.tx * 4 + (Math.random() - 0.5), 1 + Math.random(), -_a.tz * 4 + (Math.random() - 0.5), 0.45, 1, 0.55 + Math.random() * 0.3, 0.1);
+    const ph = G.time * (7 + c.v * 0.25) + c.phase, bounce = c.v > 0.5 && !c.air ? Math.abs(Math.sin(ph)) * 0.09 * sp : 0, base = c.y, gy = _a.y, lift = Math.max(0, base - gy);
+    const hopU = c.hopT > 0 ? Math.PI * (1 - c.hopT / 0.8) : 0, hop = c.hopT > 0 ? Math.sin(hopU) * 2.4 : 0;
+    if (dt > 0) { const lv = c.pLat == null ? 0 : (c.lat - c.pLat) / dt; c.latV += (clamp(lv, -30, 30) - c.latV) * (1 - Math.exp(-dt * 10)); }
+    c.pLat = c.lat;
+    const turn = (_d.tx * _a.tz - _d.tz * _a.tx) / 3; // 1m 에 꺾이는 정도(+ = 왼쪽으로 굽음)
+    const yawT = clamp(-Math.atan2(c.latV, Math.max(4, c.v)), -0.5, 0.5) + clamp(turn * c.v * 0.12, -0.18, 0.18);
+    const rollT = c.air ? 0 : clamp(turn * c.v * c.v * 0.004, -0.14, 0.14) + clamp(-c.latV * 0.01, -0.06, 0.06);
+    const kk = dt > 0 ? 1 - Math.exp(-dt * 8) : 1; c.yawOff += (yawT - c.yawOff) * kk; c.roll += (rollT - c.roll) * kk;
+    const pitch = c.air ? clamp(-c.vy * 0.035, -0.4, 0.4) : -Math.atan(_a.g) - (c.hopT > 0 ? Math.cos(hopU) * 0.22 : 0) + Math.sin(ph * 2) * 0.012 * sp;
+    const yaw = Math.atan2(_a.tx, _a.tz) + c.yawOff, fl = c.flat;
+    c.mesh.position.set(x, base + 0.03 + bounce + hop, z); c.mesh.rotation.set(pitch, yaw, c.roll); c.mesh.scale.set(1 + 0.15 * fl, 1 - 0.5 * fl, 1);
+    c.shadow.position.set(x, gy + 0.09, z); c.shadow.rotation.set(-Math.atan(_a.g), yaw, 0);
+    const ss = 1 / (1 + (hop + lift) * 0.35); c.shadow.scale.set(c.wid * 0.62 * ss, 1, c.len * 0.62 * ss);
+    const topY = base + 0.03 + bounce + hop + c.hgt * (1 - 0.5 * fl);
+    c.tag.position.set(x, topY + 0.6, z); c.tag.visible = !(c.player && G.players.length === 1); // 혼자 할 땐 내 차 이름표 숨김(차를 안 가리게)
+    if (c.shield) { const on = c.player.shieldT > 0; c.shield.visible = on; if (on) { c.shield.position.set(x, base + 0.05 + hop + c.hgt * 0.5, z); c.shield.rotation.y += dt * 1.5; } }
+    const p = c.player, bk = c.len * 0.52;
+    if (p && p.boostT > 0 && dt > 0) for (let k = 0; k < 3; k++) emit(x - _a.tx * bk + (Math.random() - 0.5) * 1.2, base + 0.3 + Math.random() * 0.5 + hop, z - _a.tz * bk + (Math.random() - 0.5) * 1.2, -_a.tx * 4 + (Math.random() - 0.5), 1 + Math.random(), -_a.tz * 4 + (Math.random() - 0.5), 0.45, 1, 0.55 + Math.random() * 0.3, 0.1);
     if (p && p.padT > 0 && dt > 0 && Math.random() < 0.6) emit(x + (Math.random() - 0.5) * 2, base + 0.3, z + (Math.random() - 0.5) * 2, -_a.tx * 6, 0.3, -_a.tz * 6, 0.3, 1, 0.9, 0.3);
   }
 }
 function updateCam(p, dt, snap) {
   const car = p.car, v = p.view, portrait = v.h > v.w * 1.05;
-  const back = portrait ? 11.5 : 9.5, hgt = portrait ? 5.4 : 4.5, latC = car.lat * 0.55;
+  const spd = clamp(car.v / (G.V0 * 1.35), 0, 1.4);
+  const back = (portrait ? 6.2 : 5.2) + spd * 0.9, hgt = portrait ? 3.2 : 2.6, latC = car.lat * 0.7;
   trackAt(car.s - back, _b); trackAt(car.s + 7, _c);
   const px = _b.x + _b.nx * latC, pz = _b.z + _b.nz * latC, lx = _c.x + _c.nx * latC, lz = _c.z + _c.nz * latC;
   const cam = p.cam, k = snap || !p.camInit ? 1 : 1 - Math.exp(-dt * 5);
-  let py = (_b.y + car.y) * 0.5 + hgt, ly = _c.y * 0.6 + car.y * 0.4 + 1.1;
+  let py = (_b.y + car.y) * 0.5 + hgt, ly = _c.y * 0.6 + car.y * 0.4 + 0.5;
   const tu = G.tunnel; let low = 0; // 터널: 카메라가 낮게 내려가 아치 밑으로 같이 지나간다
   if (tu) { const sm = ((car.s % G.L) + G.L) % G.L; low = sm > tu.s - 5 && sm < tu.s + tu.len + back + 1 ? 1 : 0; }
   p.camLow = (p.camLow || 0) + (low - (p.camLow || 0)) * (snap ? 1 : 1 - Math.exp(-dt * 4));
@@ -1937,6 +2477,9 @@ function updateCam(p, dt, snap) {
   cam.position.x += (px - cam.position.x) * k; cam.position.y += (py - cam.position.y) * k; cam.position.z += (pz - cam.position.z) * k;
   p.look.x += (lx - p.look.x) * k; p.look.y += (ly - p.look.y) * k; p.look.z += (lz - p.look.z) * k; p.camInit = true;
   cam.lookAt(p.look);
+  trackAt(car.s + 4, _d); const turn = (_d.tx * _b.tz - _d.tz * _b.tx); // 커브에서 바깥으로 살짝 기울기
+  p.camRoll = (p.camRoll || 0) + (clamp(-turn * spd * 0.5, -0.07, 0.07) - (p.camRoll || 0)) * (snap ? 1 : 1 - Math.exp(-dt * 3));
+  cam.rotateZ(p.camRoll);
   const fov = p.fovBase + (p.boostT > 0 ? 10 : 0) + (p.padT > 0 ? 4 : 0);
   if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * (snap ? 1 : 1 - Math.exp(-dt * 4)); cam.updateProjectionMatrix(); }
 }
@@ -1963,7 +2506,8 @@ function frame(t) {
   const dt = G.lastT ? Math.min(0.05, (t - G.lastT) / 1000) : 0.016; G.lastT = t;
   if (!G.paused) {
     step(dt);
-    if (SET.mode === 'run' && Cam.on && Pose.lm && ['ready', 'count', 'race', 'finish'].includes(G.state)) { const res = poseDetect(t); if (res) onPoseFrame(res, t); }
+    if (G.fakeLm !== undefined && ['ready', 'count', 'race', 'finish'].includes(G.state)) { if (t - (G.fakeT || 0) > 66) { G.fakeT = t; onPoseFrame(G.fakeLm ? [G.fakeLm] : [], t); } }
+    else if (SET.mode === 'run' && Cam.on && Pose.lm && ['ready', 'count', 'race', 'finish'].includes(G.state)) { const res = poseDetect(t); if (res) onPoseFrame(res, t); }
     updateHUD(dt);
   }
   render();
@@ -1975,10 +2519,10 @@ function stopLoop() { G.loop = false; if (G.renderer) G.renderer.setAnimationLoo
 function skHTML(k) { return `<button type="button" class="sk sk-${k}" data-sk="${k}" aria-label="${SKILL_NAME[k]}"><i class="fill"></i>${PICTO[k]}<span class="em">${{ shield: '🛡️', boost: '🔥', magnet: '🧲' }[k]}</span></button>`; }
 function buildHUD() {
   const box = $('#huds'); box.innerHTML = '';
-  const two = G.players.length === 2, tap = SET.mode !== 'run' || !Cam.on;
+  const two = G.players.length === 2, tap = SET.mode !== 'run'; // 카메라가 아직 안 켜졌어도 카메라 모드 화면(켜기 실패 땐 톡톡으로 바꾼 뒤 다시 지음)
   G.players.forEach((p, i) => {
     const showTap = tap && !two;
-    const h = el('div', 'phud' + (two ? ' two p' + (i + 1) : '') + (showTap ? ' tapmode' : ''));
+    const h = el('div', 'phud' + (two ? ' two p' + (i + 1) : '') + (showTap ? ' tapmode' : '') + (tap ? '' : ' runmode'));
     h.innerHTML = `<div class="bfx"></div>
       <div class="col"><div class="top">${two ? `<span class="tag t${i + 1}">${i + 1}P</span>` : ''}<div class="rank"><b>-</b><span>등</span></div>
         <div class="info"><div class="lap"></div><div class="dist"></div><div class="stars">⭐ 0</div></div></div>
@@ -1995,7 +2539,22 @@ function buildHUD() {
   G.cars.forEach(c => { const d = el('div', 'dot' + (c.player ? ' me' : '')); d.style.background = c.color; if (c.player) d.textContent = two ? (c.player.i + 1) + 'P' : '나'; pd.appendChild(d); c.dot = d; });
 }
 function setTxt(p, key, node, val) { if (p.hud.last[key] !== val) { p.hud.last[key] = val; node.textContent = val; } }
+function camOverlay(t) {
+  const run = SET.mode === 'run' && ['count', 'race'].includes(G.state), pb = $('#pos-bar'), lm = $('#lost-msg');
+  const showBar = run && G.players.length === 1 && !$('#cam-box').hidden;
+  if (pb.hidden === showBar) pb.hidden = !showBar;
+  if (showBar) { const p = G.players[0], x = (50 + clamp(p.steer, -1, 1) * 42).toFixed(1) + '%'; const dot = pb.children[1]; if (dot.style.left !== x) dot.style.left = x; }
+  const lost = run && G.state === 'race' ? G.players.find(p => t - p.seenT > 900) : null;
+  if (lm.hidden === !!lost) { lm.hidden = !lost; $('#s-race').classList.toggle('lostmode', !!lost); }
+  if (lost) {
+    const c = lost.cal, dir = lost.lastMx == null || !c.done ? 0 : lost.lastMx < c.baseX ? -1 : 1; // 그림판 x 가 작으면 거울 화면 오른쪽 → 왼쪽으로 와야 함
+    const txt = (G.players.length > 1 ? (G.players.indexOf(lost) + 1) + 'P ' : '') + '가운데로 와요', arr = dir < 0 ? '⬅' : dir > 0 ? '➡' : '⬅ ➡';
+    if (lm.firstChild.textContent !== txt) lm.firstChild.textContent = txt;
+    if (lm.lastChild.textContent !== arr) lm.lastChild.textContent = arr;
+  }
+}
 function updateHUD(dt) {
+  camOverlay(nowMs());
   if (!G.players.length || !G.players[0].hud) return;
   G.txtT -= dt; const doTxt = G.txtT <= 0; if (doTxt) G.txtT = 0.12;
   const rk = doTxt ? ranking() : null; if (rk) rk.forEach((c, i) => { c.rank = i + 1; });
@@ -2018,7 +2577,7 @@ function updateHUD(dt) {
     setTxt(p, 'stars', h.stars, `⭐ ${p.stars}`);
     // 알림: 카메라에서 사람이 안 보임 · 다리가 안 보임
     let hint = '';
-    if (run && ['count', 'race'].includes(G.state)) { if (t - p.seenT > 1500) hint = '📷 카메라 앞에 서 주세요'; else if (!p.legsSeen) hint = '🦵 다리가 보이게 조금 뒤로!'; }
+    if (run && ['count', 'race'].includes(G.state) && t - p.seenT <= 900 && !p.legsSeen) hint = '🦵 다리가 보이게 조금 뒤로';
     setTxt(p, 'hint', h.hint, hint); h.hint.hidden = !hint;
     // 장애물 예고(1.5초 전): 🦘 점프! / 🙇 쪼그려!
     let wkey = '';
@@ -2030,7 +2589,7 @@ function updateHUD(dt) {
       }
     }
     if (wkey !== p.warnKey) {
-      p.warnKey = wkey; h.warn.hidden = !wkey;
+      p.warnKey = wkey; h.warn.hidden = !wkey; h.root.classList.toggle('warning', !!wkey);
       if (wkey) { const duck = wkey[0] === 'd', good = wkey[1] === '1'; h.wi.textContent = good ? '👍' : duck ? '🙇' : '🦘'; h.wt.textContent = good ? '좋아!' : duck ? '쪼그려!' : '점프!'; h.warn.classList.toggle('good', good); }
     }
   }
@@ -2064,7 +2623,8 @@ function showResult() {
   const best = G.players.slice().sort((a, b) => a.car.rank - b.car.rank)[0];
   const rank = best.car.rank;
   $('#res-title').textContent = two ? `🏆 ${best.car.name}(${best.i + 1}P) 이겼어요!` : ['🎉 1등! 최고야!', '🥈 2등! 정말 잘했어!', '🥉 3등! 멋져!', '4등! 다음엔 더 빨리! 💪'][rank - 1];
-  $('#res-stats').innerHTML = `${G.spec.icon} ${G.spec.name}<br>` + G.players.map(p => `${two ? `<b style="color:${p.car.color}">${p.i + 1}P</b> ` : ''}${p.car.rank}등 · ⭐ 별 ${p.stars}개 · 기록 ${fmtTime(p.car.finishTime || G.raceTime)}`).join('<br>');
+  const why = p => { const st = p.car.stat, o = [0, 1, 2, 3].sort((a, b) => st[b] - st[a] || a - b)[0]; return (p.car.rank === 1 ? '이긴 까닭: ' : '내 차 자랑: ') + STAT_WHY[o]; };
+  $('#res-stats').innerHTML = `${G.spec.icon} ${G.spec.name}<br>` + G.players.map(p => `${two ? `<b style="color:${p.car.color}">${p.i + 1}P</b> ` : ''}${p.car.rank}등 · ⭐ 별 ${p.stars}개 · 기록 ${fmtTime(p.car.finishTime || G.raceTime)}<br><small>«${statNick(p.car.stat)}» ${p.car.stat.map((v, i) => STAT_ICON[i] + v).join(' ')} · ${why(p)}</small>`).join('<br>');
   showScreen('result');
   if (rank === 1) { Snd.fanfare(); confetti(); } else Snd.ding();
   setTimeout(() => { if (screenName === 'result') stopLoop(); }, 400);
@@ -2129,6 +2689,7 @@ function openPicker({ title, paper = false, del = false, exclude = [] }) {
     const add = (car, deletable) => {
       const d = el('div', 'car-card'); d.tabIndex = 0; d.setAttribute('role', 'button');
       const im = el('img'); im.alt = ''; im.src = car.img; const nm = el('span'); nm.textContent = car.name; d.append(im, nm);
+      const st = car.stat || (car.paper ? defStats(car) : null); if (st) d.appendChild(statMini(st));
       if (car.driver) { const sm = el('small'); sm.textContent = '🙂 ' + car.driver; d.appendChild(sm); }
       d.addEventListener('click', () => close(car));
       if (deletable) {
@@ -2205,6 +2766,9 @@ function wire() {
     if (SET.two) toast('두 사람이 카메라 앞에 나란히 서요. 왼쪽 = 1P · 오른쪽 = 2P');
   });
   // 오리기
+  const turnPose = d => { const P = Cut.pose; if (!P || !Cut.res) return; if (P.view === 'side') P.flip = !P.flip; else P.rot = (P.rot + (d > 0 ? 1 : 3)) % 4; drawCutPreview(); };
+  $('#pose-l').addEventListener('click', () => turnPose(-1)); $('#pose-r').addEventListener('click', () => turnPose(1));
+  $$('.vw').forEach(b => b.addEventListener('click', () => { if (!Cut.pose || !Cut.res) return; Cut.pose.view = b.dataset.view; drawCutPreview(); }));
   $('#cut-strength').addEventListener('input', () => { if (Cut.pending) return; Cut.pending = requestAnimationFrame(() => { Cut.pending = 0; runCut(); }); });
   $('#s-cut').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -2219,12 +2783,13 @@ function wire() {
     const d = Cut.drag; if (!d) return; Cut.drag = null;
     const x = Math.min(d.x0, d.x1), y = Math.min(d.y0, d.y1), w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
     if (w < 16 || h < 16) { toast('조금 더 크게 그려 주세요 ✏️'); drawRectCanvas(); return; }
-    Cut.rect = { x, y, w, h }; Cut.model = null; cutUI('check'); runCut();
+    Cut.rect = { x, y, w, h }; Cut.model = null; cutUI('check'); runCut(true);
   };
   rc.addEventListener('pointerup', endRect); rc.addEventListener('pointercancel', endRect);
   $('#btn-cut-ok').addEventListener('click', () => {
     const res = Cut.res; if (!res || !res.canvas) return;
-    const car = { id: 'c' + Date.now().toString(36), name: '내 차', img: thumb256(res.canvas), driver: SET.name || '나', face: FACE || '' };
+    const P = Cut.pose || { view: 'top', rot: 0, flip: false };
+    const car = { id: 'c' + Date.now().toString(36), name: '내 차', img: thumb256(poseCanvas(res.canvas, P)), view: P.view, stat: Cut.stat || null, driver: SET.name || '나', face: FACE || '' };
     Cut.car = car;
     if (!Garage.add(car)) toast('차고에 저장하지 못했어요. 그래도 달릴 수 있어요!');
     $('#car-name').value = '내 차'; $('#driver-name').value = SET.name || '나'; cutUI('name'); refreshStart();
@@ -2262,6 +2827,7 @@ function wire() {
   // 준비 화면
   $('#sens').addEventListener('input', () => { SET.sens = +$('#sens').value; saveSet(); });
   $$('.mdl').forEach(b => b.addEventListener('click', () => setModel(b.dataset.model))); paintModel();
+  $('#cam-box').addEventListener('click', () => { if ($('#cam-box').classList.contains('pip')) $('#s-race').classList.toggle('pbig'); });
   $('#btn-ready-skip').addEventListener('click', () => { if (G.state === 'ready') skipReady(); });
   $('#btn-ready-tap').addEventListener('click', () => {
     setMode('tap', '톡톡으로 바꿨어요'); closeCam(); $('#cam-box').hidden = true; $('#ready').hidden = true;
@@ -2302,6 +2868,13 @@ window.__debug = {
   skill(k, i = 0) { const p = G.players[i]; if (!p || !SKILLS.includes(k)) return false; p.skill[k] = 1; useSkill(p, k); return true; },
   skipReady() { if (G.state === 'ready') skipReady(); return G.state; },
   jumpTo(meters, i = 0) { const p = G.players[i]; if (!p) return false; p.car.s = p.car.prevS = meters; setGround(p.car); let k = 0; for (const c of G.cars) if (c.isAI) { c.s = c.prevS = meters + 12 + 7 * k++; setGround(c); } return true; },
+  curves() { // 굽은 정도가 가장 큰 자리부터(서로 40m 넘게 떨어진 곳만)
+    if (!G.spec) return []; const T = G.T, N = G.N, st = 8, ds = G.L / N * st, arr = [];
+    for (let i = 0; i + st < N; i += st) { const a = 2 * i, b = 2 * (i + st); arr.push({ s: i / N * G.L, k: (T[a] * T[b + 1] - T[a + 1] * T[b]) / ds }); }
+    arr.sort((p, q) => Math.abs(q.k) - Math.abs(p.k)); const out = [];
+    for (const c of arr) { if (out.length >= 6) break; if (out.every(o => Math.abs(o.s - c.s) > 40)) out.push({ s: +c.s.toFixed(1), k: +c.k.toFixed(3) }); }
+    return out;
+  },
   cams() { return G.players.map(p => ({ pos: p.cam.position.toArray().map(v => +v.toFixed(2)), look: p.look.toArray().map(v => +v.toFixed(2)), view: p.view, low: +(p.camLow || 0).toFixed(2) })); },
   setTrack(id) { if (!TRACKS[id]) return false; SET.track = id; saveSet(); refreshStart(); return true; },
   trackInfo() { return G.spec ? { id: G.trackId, name: G.spec.name, L: +G.L.toFixed(1), cross: G.cross.map(c => ({ s1: +c.s1.toFixed(1), s2: +c.s2.toFixed(1) })), feats: G.feats.map(f => ({ type: f.type, s: +f.s.toFixed(1), len: f.len })), obst: G.obst.map(o => ({ type: o.type, s: +o.s.toFixed(1), full: o.full })) } : null; },
@@ -2314,8 +2887,19 @@ window.__debug = {
     G.state = 'finish'; G.endT = 1.2; return true;
   },
   snapshot() { return G.cars.map(c => c.snapshot()); },
+  fakePerson(mx, show = true) { // 시험: 서 있는 사람 뼈대(그림판 x = mx) · show=false 면 안 보임
+    const cv = $('#cam-draw'); if (!cv.width) { cv.width = 640; cv.height = 480; }
+    if (!show) { G.fakeLm = null; return; }
+    const P = (x, y) => ({ x: mx + x, y, z: 0, visibility: 0.99 }), lm = [];
+    const pts = { 0: [0, 0.16], 11: [0.07, 0.3], 12: [-0.07, 0.3], 13: [0.1, 0.43], 14: [-0.1, 0.43], 15: [0.11, 0.54], 16: [-0.11, 0.54], 23: [0.045, 0.56], 24: [-0.045, 0.56], 25: [0.05, 0.73], 26: [-0.05, 0.73], 27: [0.05, 0.9], 28: [-0.05, 0.9] };
+    for (let k = 0; k < 33; k++) { const q = pts[k] || [0, 0.16]; lm.push(P(q[0], q[1])); }
+    G.fakeLm = lm;
+  },
+  seg(s, w) { const r = segment(s, Cut.rect, w, w ? Cut.anchor : null); return { url: r.canvas && r.canvas.toDataURL(), info: keepLargest.info, iou: r.iou, split: r.split, ratio: r.ratio, T: Cut.model && Cut.model.noise, gq: Cut.model.gq }; },
   state() {
     return { screen: screenName, state: G.state, mode: SET.mode, two: SET.two, L: +G.L.toFixed(1), V0: +G.V0.toFixed(2), raceTime: +G.raceTime.toFixed(2), pose: Pose.delegate || null, cam: Cam.on,
+      pose: Cut.pose ? { view: Cut.pose.view, rot: Cut.pose.rot, flip: Cut.pose.flip } : null,
+      cutSym: Cut.segInfo || null, stat: Cut.stat || null,
       cut: Cut.res ? { ratio: +Cut.res.ratio.toFixed(3), area: Cut.res.area, w: Cut.res.canvas && Cut.res.canvas.width, h: Cut.res.canvas && Cut.res.canvas.height, asIs: !!Cut.res.asIs } : null,
       track: G.trackId, players: G.players.map(p => ({ s: +p.car.s.toFixed(1), y: +p.car.y.toFixed(2), air: p.car.air, lat: +p.car.lat.toFixed(2), v: +p.car.v.toFixed(2), rate: +p.inp.rate.toFixed(2), steer: +p.steer.toFixed(2), rank: p.car.rank, stars: p.stars, hop: p.car.hopT > 0, flat: +p.car.flat.toFixed(2), slow: +p.car.slowT.toFixed(2), skill: { ...p.skill }, boostT: +p.boostT.toFixed(2), shieldT: +p.shieldT.toFixed(2), magnetT: +p.magnetT.toFixed(2) })) };
   },
